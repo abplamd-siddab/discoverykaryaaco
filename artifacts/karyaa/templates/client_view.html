@@ -2,20 +2,31 @@
 {% block title %}{{ client['full_name'] }} — Karyaa{% endblock %}
 
 {% block body %}
+
+{# ── Macros ── #}
+{% macro np(v) %}{{ v if v and v|string|trim else 'Not provided' }}{% endmacro %}
+{% macro is_np(v) %}{{ 'not-provided' if not v or not v|string|trim else '' }}{% endmacro %}
+
 <div class="container">
-  <div class="page-header">
+
+  {# ── Page header ── #}
+  <div class="page-header" style="align-items:flex-start;">
     <div>
-      <div class="eyebrow">Client Detail</div>
-      <h1>{{ client['full_name'] }}</h1>
-      <p>{{ client['business_name'] }} &middot; {{ client['country'] }}</p>
+      <div class="eyebrow">Client Record</div>
+      <h1>{{ client['full_name'] or 'Unnamed Client' }}</h1>
+      <p style="color:var(--grey); margin:0;">{{ client['business_name'] or '' }}{% if client['country'] %} &middot; {{ client['country'] }}{% endif %}</p>
     </div>
-    <div class="actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+    <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;">
+      <form method="post" action="{{ url_for('update_status', client_id=client['id']) }}" style="display:flex;gap:8px;align-items:center;">
+        <select name="status" style="background:var(--navy-light);border:1px solid rgba(200,150,42,0.35);color:white;padding:7px 12px;border-radius:4px;font-size:13px;">
+          {% for s in STATUSES %}
+          <option value="{{ s }}" {% if client['status']==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+      </form>
       <a class="btn btn-ghost" href="{{ url_for('edit_client', client_id=client['id']) }}">Edit</a>
       <a class="btn btn-gold" href="{{ url_for('client_brief', client_id=client['id']) }}">Generate PDF</a>
-      <form method="post" action="{{ url_for('update_status', client_id=client['id']) }}" style="display:inline;">
-        <input type="hidden" name="status" value="Active">
-        <button class="btn btn-teal" type="submit">Mark Active</button>
-      </form>
       <form method="post" action="{{ url_for('archive_client', client_id=client['id']) }}" style="display:inline;">
         <button class="btn btn-danger" type="submit">Archive</button>
       </form>
@@ -23,114 +34,289 @@
   </div>
 
   <div class="detail-grid">
-    <div>
-      <div class="card">
-        <h3>Overview</h3>
-        <div class="kv"><div class="k">Status</div>
-          <div class="v">
-            <form method="post" action="{{ url_for('update_status', client_id=client['id']) }}" style="display:flex; gap:8px; align-items:center;">
-              <select name="status" class="" style="background:var(--navy); border:1px solid #1f3653; color:white; padding:6px 10px; border-radius:3px;">
-                {% for s in STATUSES %}
-                <option value="{{ s }}" {% if client['status'] == s %}selected{% endif %}>{{ s }}</option>
-                {% endfor %}
-              </select>
-              <button class="btn btn-ghost btn-sm" type="submit">Update</button>
-            </form>
+    {# ── LEFT COLUMN — all data sections ── #}
+    <div style="min-width:0;">
+
+      {# Section A — Client Details #}
+      <div class="vsec">
+        <div class="vsec-hd">
+          <span class="vsec-letter">A</span>
+          <span class="vsec-title">Client Details</span>
+        </div>
+        <div class="vsec-bd">
+          {% for label, val in [
+            ('Full Name',        client['full_name']),
+            ('Business Name',    client['business_name']),
+            ('Email',            client['email']),
+            ('WhatsApp',         client['whatsapp']),
+            ('Country',          client['country']),
+            ('Timezone',         client['timezone']),
+            ('Referral Source',  client['referral_source']),
+            ('Plan',             client['plan']),
+            ('Payment Status',   client['payment_status']),
+            ('Contract Start',   client['contract_start_date']),
+            ('Discovery Date',   client['discovery_date']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# Section B — Their Business #}
+      <div class="vsec">
+        <div class="vsec-hd">
+          <span class="vsec-letter">B</span>
+          <span class="vsec-title">Their Business</span>
+        </div>
+        <div class="vsec-bd">
+          <div class="vrow">
+            <div class="vlbl">Business Type</div>
+            <div class="vval">
+              {% set biz_types = parse_json_field(client['business_types']) %}
+              {% if biz_types %}
+                {% for t in biz_types %}<span class="tag-chip">{{ t }}</span>{% endfor %}
+                {% if client['business_other'] %}<span class="tag-chip">{{ client['business_other'] }}</span>{% endif %}
+              {% else %}
+                <span class="not-provided">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+          {% for label, val in [
+            ('Countries They Sell In', client['countries_sold']),
+            ('Revenue Range',          client['revenue_range']),
+            ('Number of Employees',    client['employee_count']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+          <div class="vrow">
+            <div class="vlbl">Back-Office Staff</div>
+            <div class="vval {{ is_np(client['has_backoffice']) }}">
+              {% if client['has_backoffice'] %}
+                {{ client['has_backoffice'] }}{% if client['backoffice_details'] %} — {{ client['backoffice_details'] }}{% endif %}
+              {% else %}Not provided{% endif %}
+            </div>
+          </div>
+          <div class="vrow">
+            <div class="vlbl">Software / Tools</div>
+            <div class="vval">
+              {% set sw = parse_json_field(client['software_used']) %}
+              {% if sw %}
+                {% for s in sw %}<span class="tag-chip">{{ s }}</span>{% endfor %}
+              {% else %}
+                <span class="not-provided">Not provided</span>
+              {% endif %}
+            </div>
           </div>
         </div>
-        <div class="kv"><div class="k">Plan</div><div class="v">{{ client['plan'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Email</div><div class="v">{{ client['email'] or '—' }}</div></div>
-        <div class="kv"><div class="k">WhatsApp</div><div class="v">{{ client['whatsapp'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Time Zone</div><div class="v">{{ client['timezone'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Discovery Date</div><div class="v">{{ client['discovery_date'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Contract Start</div><div class="v">{{ client['contract_start_date'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Payment Status</div><div class="v">{{ client['payment_status'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Referral</div><div class="v">{{ client['referral_source'] or '—' }}</div></div>
       </div>
 
-      <div class="card" style="margin-top:24px;">
-        <h3>Their Business</h3>
-        <div class="kv"><div class="k">Business Type</div><div class="v">
-          {% for t in parse_json_field(client['business_types']) %}<span class="tag-chip">{{ t }}</span>{% else %}—{% endfor %}
-          {% if client['business_other'] %} <span class="tag-chip">{{ client['business_other'] }}</span>{% endif %}
-        </div></div>
-        <div class="kv"><div class="k">Sells in</div><div class="v">{{ client['countries_sold'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Revenue Range</div><div class="v">{{ client['revenue_range'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Employees</div><div class="v">{{ client['employee_count'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Back-office staff</div><div class="v">{{ client['has_backoffice'] or '—' }}{% if client['backoffice_details'] %} — {{ client['backoffice_details'] }}{% endif %}</div></div>
-        <div class="kv"><div class="k">Software</div><div class="v">{% for s in parse_json_field(client['software_used']) %}<span class="tag-chip">{{ s }}</span>{% else %}—{% endfor %}</div></div>
-      </div>
-
-      <div class="card" style="margin-top:24px;">
-        <h3>Pain Points</h3>
-        <div class="kv"><div class="k">Pain 1</div><div class="v">{{ client['pain_point_1'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Pain 2</div><div class="v">{{ client['pain_point_2'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Pain 3</div><div class="v">{{ client['pain_point_3'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Admin hrs/week</div><div class="v">{{ client['admin_hours'] or '—' }}</div></div>
-        <div class="kv"><div class="k">If freed up…</div><div class="v">{{ client['time_freed_use'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Outsourced before</div><div class="v">{{ client['outsourced_before'] or '—' }}{% if client['outsource_history'] %} — {{ client['outsource_history'] }}{% endif %}</div></div>
-      </div>
-
-      <div class="card" style="margin-top:24px;">
-        <h3>Tasks Selected</h3>
-        <div>
-          {% for t in parse_json_field(client['tasks_selected']) %}
-            <span class="tag-chip">{{ t }}</span>
-          {% else %}<p>None selected.</p>{% endfor %}
+      {# Section C — Pain Points #}
+      <div class="vsec">
+        <div class="vsec-hd">
+          <span class="vsec-letter">C</span>
+          <span class="vsec-title">Pain Points</span>
         </div>
-        <div class="kv" style="margin-top:14px;"><div class="k">Priority</div><div class="v">{{ client['priority_task'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Out of scope</div><div class="v">{{ client['out_of_scope'] or '—' }}</div></div>
+        <div class="vsec-bd">
+          {% for label, val in [
+            ('Pain Point 1',          client['pain_point_1']),
+            ('Pain Point 2',          client['pain_point_2']),
+            ('Pain Point 3',          client['pain_point_3']),
+            ('Admin Hours / Week',    client['admin_hours']),
+            ('If freed up, would…',   client['time_freed_use']),
+            ('Outsourced Before',     client['outsourced_before']),
+            ('Outsource History',     client['outsource_history']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+        </div>
       </div>
 
-      <div class="card" style="margin-top:24px;">
-        <h3>Communication Structure &amp; Daily Flow</h3>
-        <div class="kv"><div class="k">Method</div><div class="v">{{ client['comm_method'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Frequency</div><div class="v">{{ client['update_frequency'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Format</div><div class="v">{{ client['update_format'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Working hours</div><div class="v">{{ client['working_hours'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Response time</div><div class="v">{{ client['response_time'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Languages</div><div class="v">{% for l in parse_json_field(client['languages']) %}<span class="tag-chip">{{ l }}</span>{% else %}—{% endfor %}</div></div>
-
-        <div class="view-subsection">WhatsApp Group Setup</div>
-        <div class="kv"><div class="k">Group name</div><div class="v">{{ client['wa_group_name'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Client members</div><div class="v">{{ client['wa_group_members'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Supervisor in group</div><div class="v"><span class="badge-yes">{{ client['wa_supervisor_in_group'] or 'Yes' }}</span></div></div>
-        <div class="kv"><div class="k">Candidate in group</div><div class="v"><span class="badge-yes">{{ client['wa_candidate_in_group'] or 'Yes' }}</span></div></div>
-
-        <div class="view-subsection">Daily Task Flow</div>
-        <div class="kv"><div class="k">Task delivery</div><div class="v">{{ client['task_delivery_method'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Task send time</div><div class="v">{{ client['task_time'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Task confirmation</div><div class="v">{{ client['task_confirmation'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Work delivery</div><div class="v">{{ client['work_delivery'] or '—' }}</div></div>
-
-        <div class="view-subsection">Daily Reporting</div>
-        <div class="kv"><div class="k">EOD summary</div><div class="v">{{ client['daily_summary'] or 'Yes' }}</div></div>
-        <div class="kv"><div class="k">Summary format</div><div class="v">{{ client['daily_summary_format'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Summary time</div><div class="v">{{ client['daily_summary_time'] or '—' }}</div></div>
-
-        <div class="view-subsection">Direct Communication</div>
-        <div class="kv"><div class="k">Direct WA calls</div><div class="v">{{ client['direct_call'] or '—' }}</div></div>
+      {# Section D — Tasks for Karyaa #}
+      <div class="vsec">
+        <div class="vsec-hd">
+          <span class="vsec-letter">D</span>
+          <span class="vsec-title">Tasks for Karyaa</span>
+        </div>
+        <div class="vsec-bd">
+          {% set selected = parse_json_field(client['tasks_selected']) %}
+          {% if selected %}
+            {% for group, items in TASK_GROUPS.items() %}
+              {% set group_matches = [] %}
+              {% for item in items %}{% if item in selected %}{% set _ = group_matches.append(item) %}{% endif %}{% endfor %}
+              {% if group_matches %}
+              <div class="vsub-hd">{{ group }}</div>
+              <div class="vrow" style="flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px;">
+                {% for task in group_matches %}
+                  <span class="tag-chip">{{ task }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+          <div class="vrow">
+            <div class="vlbl">Tasks Selected</div>
+            <div class="vval not-provided">Not provided</div>
+          </div>
+          {% endif %}
+          <div class="vsub-hd">Priority &amp; Scope</div>
+          {% for label, val in [
+            ('Priority Task',   client['priority_task']),
+            ('Out of Scope',    client['out_of_scope']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+        </div>
       </div>
 
-      <div class="card" style="margin-top:24px;">
-        <h3>Success & Goals</h3>
-        <div class="kv"><div class="k">Success @ 3mo</div><div class="v">{{ client['success_3mo'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Renewal driver</div><div class="v">{{ client['renew_factor'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Concerns</div><div class="v">{{ client['concerns'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Call notes</div><div class="v">{{ client['call_notes'] or '—' }}</div></div>
+      {# Section E — Communication Structure #}
+      <div class="vsec">
+        <div class="vsec-hd">
+          <span class="vsec-letter">E</span>
+          <span class="vsec-title">Communication Structure &amp; Daily Flow</span>
+        </div>
+        <div class="vsec-bd">
+
+          <div class="vsub-hd">General Communication</div>
+          {% for label, val in [
+            ('Preferred Method',    client['comm_method']),
+            ('Update Frequency',    client['update_frequency']),
+            ('Update Format',       client['update_format']),
+            ('Working Hours',       client['working_hours']),
+            ('Response Time',       client['response_time']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+          <div class="vrow">
+            <div class="vlbl">Language Preferences</div>
+            <div class="vval">
+              {% set langs = parse_json_field(client['languages']) %}
+              {% if langs %}
+                {% for l in langs %}<span class="tag-chip">{{ l }}</span>{% endfor %}
+              {% else %}
+                <span class="not-provided">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="vsub-hd">WhatsApp Group Setup</div>
+          {% for label, val in [
+            ('Group Name',             client['wa_group_name']),
+            ('Client Members in Group',client['wa_group_members']),
+            ('Karyaa Supervisor in Group', client['wa_supervisor_in_group'] or 'Yes'),
+            ('Candidate in Group',     client['wa_candidate_in_group'] or 'Yes'),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+
+          <div class="vsub-hd">Daily Task Flow</div>
+          {% for label, val in [
+            ('How Tasks Are Given',     client['task_delivery_method']),
+            ('Task Send Time',          client['task_time']),
+            ('Task Confirmation Method',client['task_confirmation']),
+            ('Work Delivery Method',    client['work_delivery']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+
+          <div class="vsub-hd">Daily Reporting</div>
+          {% for label, val in [
+            ('End-of-Day Summary',   client['daily_summary'] or 'Yes'),
+            ('Summary Format',       client['daily_summary_format']),
+            ('Summary Time',         client['daily_summary_time']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+
+          <div class="vsub-hd">Direct Communication</div>
+          <div class="vrow">
+            <div class="vlbl">Direct WhatsApp Calls</div>
+            <div class="vval {{ is_np(client['direct_call']) }}">{{ np(client['direct_call']) }}</div>
+          </div>
+
+        </div>
       </div>
 
-      <div class="card" style="margin-top:24px;">
-        <h3>Karyaa Internal</h3>
-        <div class="kv"><div class="k">Account manager</div><div class="v">{{ client['account_manager'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Assigned staff</div><div class="v">{{ client['assigned_staff'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Staff start</div><div class="v">{{ client['staff_start_date'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Internal notes</div><div class="v">{{ client['internal_notes'] or '—' }}</div></div>
-        <div class="kv"><div class="k">Follow-up</div><div class="v">{{ client['followup_actions'] or '—' }}</div></div>
+      {# Section F — Success & Goals #}
+      <div class="vsec">
+        <div class="vsec-hd">
+          <span class="vsec-letter">F</span>
+          <span class="vsec-title">Success &amp; Goals</span>
+        </div>
+        <div class="vsec-bd">
+          {% for label, val in [
+            ('Success after 3 Months', client['success_3mo']),
+            ('One Thing for Renewal',  client['renew_factor']),
+            ('Concerns / Hesitations', client['concerns']),
+            ('Notes from Call',        client['call_notes']),
+          ] %}
+          <div class="vrow" style="align-items:flex-start;">
+            <div class="vlbl" style="padding-top:2px;">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}" style="white-space:pre-wrap;">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+        </div>
       </div>
-    </div>
 
-    <div>
+      {# Section G — Internal (red banner) #}
+      <div class="internal-banner">
+        ⚠ Internal — Not Shared with Client
+      </div>
+      <div class="vsec vsec-internal">
+        <div class="vsec-hd vsec-hd-internal">
+          <span class="vsec-letter vsec-letter-internal">G</span>
+          <span class="vsec-title">Karyaa Internal</span>
+        </div>
+        <div class="vsec-bd">
+          {% for label, val in [
+            ('Account Manager',   client['account_manager']),
+            ('Assigned Staff',    client['assigned_staff']),
+            ('Staff Start Date',  client['staff_start_date']),
+          ] %}
+          <div class="vrow">
+            <div class="vlbl">{{ label }}</div>
+            <div class="vval {{ is_np(val) }}">{{ np(val) }}</div>
+          </div>
+          {% endfor %}
+          <div class="vrow" style="align-items:flex-start;">
+            <div class="vlbl" style="padding-top:2px;">Internal Notes</div>
+            <div class="vval {{ is_np(client['internal_notes']) }}" style="white-space:pre-wrap;">{{ np(client['internal_notes']) }}</div>
+          </div>
+          <div class="vrow" style="align-items:flex-start;">
+            <div class="vlbl" style="padding-top:2px;">Follow-Up Actions</div>
+            <div class="vval {{ is_np(client['followup_actions']) }}" style="white-space:pre-wrap;">{{ np(client['followup_actions']) }}</div>
+          </div>
+        </div>
+      </div>
+
+    </div>{# end left column #}
+
+    {# ── RIGHT COLUMN — timeline + notes ── #}
+    <div style="min-width:0;">
+
       <div class="card">
         <h3>Timeline</h3>
         {% for t in timeline %}
@@ -146,7 +332,7 @@
 
       <div class="card" style="margin-top:24px;">
         <h3>Notes</h3>
-        <form method="post" action="{{ url_for('add_note', client_id=client['id']) }}" style="margin-bottom: 14px;">
+        <form method="post" action="{{ url_for('add_note', client_id=client['id']) }}" style="margin-bottom:14px;">
           <div class="field">
             <textarea name="note" placeholder="Add a timestamped note…" required></textarea>
           </div>
@@ -159,7 +345,128 @@
           </div>
         {% else %}<p>No notes yet.</p>{% endfor %}
       </div>
-    </div>
-  </div>
+
+    </div>{# end right column #}
+  </div>{# end detail-grid #}
 </div>
+
+<style>
+/* ── View section blocks ── */
+.vsec {
+  margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.vsec-hd {
+  background: linear-gradient(90deg, #0a1520 0%, var(--navy-light) 100%);
+  border-bottom: 2px solid var(--gold);
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vsec-letter {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 11px;
+  font-family: 'Inter', sans-serif;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+.vsec-title {
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.vsec-bd {
+  background: var(--navy-light);
+}
+
+/* Internal section overrides */
+.internal-banner {
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220,38,38,0.35);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  padding: 7px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f87171;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.vsec-internal {
+  border-color: rgba(220,38,38,0.35);
+  border-radius: 0 0 4px 4px;
+  margin-top: 0;
+}
+.vsec-hd-internal {
+  border-bottom-color: #dc2626;
+  background: linear-gradient(90deg, #1a0808 0%, #1e0d0d 100%);
+}
+.vsec-letter-internal {
+  background: #dc2626;
+  color: #fff;
+}
+
+/* Sub-section dividers */
+.vsub-hd {
+  padding: 6px 16px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  background: rgba(26,122,122,0.07);
+  border-top: 1px solid rgba(26,122,122,0.15);
+  border-bottom: 1px solid rgba(26,122,122,0.1);
+}
+.vsub-hd:first-child { border-top: none; }
+
+/* Field rows */
+.vrow {
+  display: flex;
+  align-items: baseline;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  gap: 12px;
+}
+.vrow:last-child { border-bottom: none; }
+.vrow:nth-child(even) { background: rgba(0,0,0,0.12); }
+
+.vlbl {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-variant: small-caps;
+  width: 200px;
+  flex-shrink: 0;
+}
+.vval {
+  font-size: 14px;
+  color: var(--white);
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.vval.not-provided,
+.not-provided {
+  color: #4a5568;
+  font-style: italic;
+  font-size: 13px;
+}
+</style>
 {% endblock %}

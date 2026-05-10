@@ -111,7 +111,7 @@ body {
   border: 1px solid #e0e0e0;
   border-bottom: 2px solid #C8962A;
   border-radius: 2px;
-  overflow: hidden;
+  /* No overflow:hidden — it blocks WeasyPrint page-break logic */
 }
 .section-heading {
   background: #0D1B2A;
@@ -121,6 +121,9 @@ body {
   text-transform: uppercase;
   letter-spacing: 2px;
   padding: 8px 14px;
+  /* Keep heading glued to the first line of body that follows */
+  page-break-after: avoid;
+  break-after: avoid;
 }
 .section-body {
   background: #ffffff;

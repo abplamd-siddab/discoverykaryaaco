@@ -1,0 +1,88 @@
+Fix two problems in the application:
+
+PROBLEM 1 — PDF PAGE BREAK ISSUE:
+The PDF has a layout problem where the header banner overlaps 
+content when a new page starts. Fix this by:
+
+- Adding proper page-break-inside: avoid rules to all 
+  section blocks so sections never split mid-way across pages
+- Adding page-break-before: always on each major section 
+  heading if the section is too long to fit on remaining space
+- Adding a top margin of 80px on any content that follows 
+  a page break to clear the header banner
+- The header and footer must never overlap body content 
+  on any page
+- Test with a fully filled form to confirm all 3-4 pages 
+  render cleanly without any overlap
+
+PROBLEM 2 — CLIENT DETAIL VIEW IS INCOMPLETE:
+The View page for each client currently only shows a few 
+fields. Fix this so the View page shows ALL data captured 
+during the discovery call, organised in the same sections 
+as the form.
+
+The View page must display every field from:
+
+SECTION A — CLIENT DETAILS:
+Full name, business name, email, WhatsApp number, 
+country, timezone, how they heard about Karyaa, 
+plan selected, payment status, contract start date
+
+SECTION B — THEIR BUSINESS:
+Business type (all checked options shown as tags), 
+countries they sell in, revenue range, number of 
+employees, existing back office staff (yes/no + detail), 
+software/tools used (all checked options shown as tags)
+
+SECTION C — PAIN POINTS:
+Pain point 1, pain point 2, pain point 3, hours per 
+week on admin, what they would do with freed time, 
+tried outsourcing before (yes/no), if yes what happened
+
+SECTION D — TASKS FOR KARYAA:
+All checked tasks grouped by category shown as tags 
+or bullet points, priority task, out of scope tasks
+
+SECTION E — COMMUNICATION STRUCTURE:
+WhatsApp group name, who joins from client side, 
+preferred communication method, update frequency, 
+update format, task send time, task confirmation method, 
+work delivery method, daily summary yes/no, 
+summary format, summary time, direct call allowed, 
+out of scope task handling, working hours, 
+response time, language preferences
+
+SECTION F — SUCCESS GOALS:
+Success after 3 months, one thing for renewal, 
+concerns or hesitations, notes from call
+
+SECTION G — INTERNAL (shown with a clear 
+"INTERNAL — NOT SHARED WITH CLIENT" red banner):
+Account manager, assigned staff member, staff start date, 
+internal notes, follow-up actions
+
+SECTION H — SOP & TRAINING (also internal banner):
+SOP tasks, software access needed, training topics, 
+estimated training days, who briefs candidate, 
+SOP document status
+
+LAYOUT FOR THE VIEW PAGE:
+- Same navy and gold design as the rest of the app
+- Each section has a gold section heading bar
+- Fields shown as: label in gold small caps on left, 
+  value in white on right
+- Checked items (business type, tasks, software) shown 
+  as small teal rounded tags
+- Empty fields show "Not provided" in grey italic — 
+  never show a blank or a dash
+- Internal sections have a red-orange banner clearly 
+  marking them as internal
+- Edit button at the top right to jump into edit mode
+- Generate PDF button at top right
+- Status update dropdown at the top
+
+The View page and the PDF should show the same information.
+The View page is the on-screen version.
+The PDF is the downloadable client-facing version 
+(without internal sections G and H).
+Both must always be in sync with the database.
