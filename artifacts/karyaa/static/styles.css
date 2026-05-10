@@ -61,21 +61,14 @@ p { margin: 0 0 0.7em; color: var(--grey); }
 
 .brand {
   display: flex;
-  flex-direction: column;
-  line-height: 1;
+  align-items: center;
 }
-.brand .name {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 2rem;
-  color: var(--gold);
-  letter-spacing: 0.02em;
-}
-.brand .tagline {
-  font-size: 0.62rem;
-  letter-spacing: 0.32em;
-  color: var(--grey);
-  margin-top: 4px;
-  text-transform: uppercase;
+
+.nav-logo {
+  height: 52px;
+  width: auto;
+  display: block;
+  /* The SVG has a navy background matching the nav — blends seamlessly */
 }
 
 .nav-links {
@@ -516,18 +509,13 @@ table.data .actions { display: flex; gap: 6px; }
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
-.login-card .lock {
-  width: 56px; height: 56px;
-  margin: 0 auto 20px;
-  border: 1.5px solid var(--gold);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--gold);
-}
-.login-card h1 {
-  font-size: 2.2rem;
-  margin-bottom: 4px;
-  color: var(--gold);
+.login-logo {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+  margin: 0 auto 10px;
+  border-radius: 4px;
 }
 .login-card .sub {
   font-size: 0.7rem;
@@ -614,8 +602,14 @@ table.data .actions { display: flex; gap: 6px; }
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
 }
 .brief-shell * { color: var(--navy); }
-.brief-shell h1 { font-size: 3.2rem; color: var(--navy); margin-bottom: 0; }
-.brief-shell .tagline { color: var(--gold); letter-spacing: 0.32em; font-size: 0.7rem; text-transform: uppercase; margin-bottom: 24px; }
+.brief-logo {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  margin-bottom: 8px;
+  /* no-bg SVG is used here so it renders correctly on the cream background */
+}
 .brief-shell hr.gold { border: none; height: 1px; background: var(--gold); margin: 18px 0; }
 .brief-shell h2 { font-family: 'Cormorant Garamond', serif; color: var(--navy); margin-top: 22px; font-size: 1.6rem; }
 .brief-shell .brief-meta { display: grid; grid-template-columns: 180px 1fr; gap: 6px 14px; margin: 14px 0; }

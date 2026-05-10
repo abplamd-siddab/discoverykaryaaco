@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260">
+<rect width="900" height="260" fill="none" rx="0"/>
+
+  
+  <g transform="translate(52,18) scale(1.0)">
+    <line x1="0" y1="108" x2="220" y2="108" stroke="rgba(200,150,42,0.15)" stroke-width="1.5"/>
+    <path d="M0 108 Q110 22 220 108" fill="none" stroke="rgba(200,150,42,0.08)" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M6 108 Q110 36 214 108" fill="none" stroke="#C8962A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="52" y1="62" x2="52" y2="112" stroke="#C8962A" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="44" y="54" width="16" height="10" rx="2" fill="#C8962A"/>
+    <rect x="42" y="43" width="20" height="11" rx="2" fill="rgba(200,150,42,0.6)"/>
+    <rect x="46" y="32" width="12" height="11" rx="2" fill="rgba(200,150,42,0.32)"/>
+    <line x1="168" y1="62" x2="168" y2="112" stroke="#C8962A" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="160" y="54" width="16" height="10" rx="2" fill="#C8962A"/>
+    <rect x="158" y="43" width="20" height="11" rx="2" fill="rgba(200,150,42,0.6)"/>
+    <rect x="162" y="32" width="12" height="11" rx="2" fill="rgba(200,150,42,0.32)"/>
+    <line x1="52" y1="62" x2="8" y2="108" stroke="rgba(200,150,42,0.52)" stroke-width="1.1"/>
+    <line x1="52" y1="62" x2="28" y2="108" stroke="rgba(200,150,42,0.42)" stroke-width="0.9"/>
+    <line x1="52" y1="62" x2="80" y2="108" stroke="rgba(200,150,42,0.42)" stroke-width="0.9"/>
+    <line x1="52" y1="62" x2="110" y2="108" stroke="rgba(200,150,42,0.28)" stroke-width="0.8"/>
+    <line x1="168" y1="62" x2="212" y2="108" stroke="rgba(200,150,42,0.52)" stroke-width="1.1"/>
+    <line x1="168" y1="62" x2="192" y2="108" stroke="rgba(200,150,42,0.42)" stroke-width="0.9"/>
+    <line x1="168" y1="62" x2="140" y2="108" stroke="rgba(200,150,42,0.42)" stroke-width="0.9"/>
+    <line x1="168" y1="62" x2="110" y2="108" stroke="rgba(200,150,42,0.28)" stroke-width="0.8"/>
+    <line x1="28" y1="82" x2="28" y2="108" stroke="rgba(200,150,42,0.22)" stroke-width="0.7"/>
+    <line x1="80" y1="55" x2="80" y2="108" stroke="rgba(200,150,42,0.22)" stroke-width="0.7"/>
+    <line x1="110" y1="50" x2="110" y2="108" stroke="rgba(200,150,42,0.32)" stroke-width="0.8"/>
+    <line x1="140" y1="55" x2="140" y2="108" stroke="rgba(200,150,42,0.22)" stroke-width="0.7"/>
+    <line x1="192" y1="82" x2="192" y2="108" stroke="rgba(200,150,42,0.22)" stroke-width="0.7"/>
+    <circle cx="6" cy="108" r="5" fill="#C8962A" opacity="0.8"/>
+    <circle cx="214" cy="108" r="5" fill="#C8962A" opacity="0.8"/>
+  </g>
+
+  <text x="258" y="116" font-family="'Georgia','Times New Roman',serif" font-size="110" font-weight="300" fill="#FFFFFF" letter-spacing="5">karyaa</text>
+  <line x1="258" y1="136" x2="860" y2="136" stroke="rgba(200,150,42,0.42)" stroke-width="1.5"/>
+  <text x="260" y="162" font-family="'Helvetica Neue','Arial',sans-serif" font-size="22" font-weight="300" fill="#C8962A" letter-spacing="11">YOUR TEAM IN INDIA</text>
+  <text x="260" y="198" font-family="'Helvetica Neue','Arial',sans-serif" font-size="18" font-weight="200" fill="rgba(136,153,187,0.6)" letter-spacing="3">Managed remote staffing · karyaa.co</text>
+  <text x="260" y="230" font-family="'Helvetica Neue','Arial',sans-serif" font-size="14" font-weight="200" fill="rgba(136,153,187,0.28)" letter-spacing="3">A division of Siddab Ventures Pvt Ltd · Ahmedabad, India</text>
+
+</svg>

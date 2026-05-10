@@ -13,8 +13,7 @@
   {% if logged_in %}
   <nav class="topnav">
     <a href="{{ url_for('dashboard') }}" class="brand">
-      <span class="name">karyaa</span>
-      <span class="tagline">Your Team in India</span>
+      <img src="{{ url_for('static', filename='karyaa-logo.svg') }}" alt="Karyaa — Your Team in India" class="nav-logo">
     </a>
     <div class="nav-links">
       <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
