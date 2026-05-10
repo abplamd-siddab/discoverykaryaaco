@@ -1,0 +1,15 @@
+kind = "web"
+previewPath = "/"
+title = "Karyaa Operations"
+version = "1.0.0"
+
+[[services]]
+localPort = 8080
+name = "Karyaa Web"
+paths = ["/"]
+
+[services.env]
+PORT = "8080"
+
+[services.development]
+run = "python artifacts/karyaa/app.py"

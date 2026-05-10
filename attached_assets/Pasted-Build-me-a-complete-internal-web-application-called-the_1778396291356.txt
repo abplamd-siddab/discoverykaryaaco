@@ -1,0 +1,242 @@
+Build me a complete internal web application called the Karyaa Client Onboarding System. This is an internal tool used by the Karyaa team (a managed remote staffing company based in India) to onboard new clients, run discovery calls, generate client briefs, and track all active clients.
+
+---
+
+DESIGN — MUST MATCH EXACTLY
+
+The design must match our brand website karyaa.co exactly:
+- Background: Deep navy #0D1B2A
+- Primary accent: Gold #C8962A
+- Secondary accent: Teal #1A7A7A
+- Text: White #FFFFFF and light grey #B0BEC5
+- Cards/panels: Slightly lighter navy #112236 with subtle gold border
+- Font: Use Google Fonts — "Cormorant Garamond" for headings (elegant serif), "Inter" for body text
+- Buttons: Gold background #C8962A with dark navy text, uppercase letter-spacing
+- Logo text: Show "karyaa" in the top left in Cormorant Garamond font with "YOUR TEAM IN INDIA" in small caps below it — no image needed
+- Style: Luxury, refined, professional — like a premium consultancy firm's internal tool
+- Inputs: Dark navy background, gold bottom border on focus, white text
+- Section dividers: Thin gold horizontal lines
+
+The overall feel: "This is a serious, professional operation." A client seeing this on screen-share during their onboarding call should feel confident and impressed.
+
+---
+
+TECHNOLOGY STACK
+
+- Backend: Python with Flask
+- Database: SQLite (simple, no setup needed)
+- Frontend: HTML + CSS + vanilla JavaScript (no React needed)
+- PDF generation: Use the reportlab library to generate branded PDF summaries
+- All in one Replit project — single app.py file with templates folder
+
+---
+
+PAGES AND FEATURES
+
+PAGE 1 — DASHBOARD (index page)
+
+Show:
+- Welcome header: "Karyaa Operations — Client Management"
+- Summary row with 3 stat cards: Total Active Clients | Clients Pending Staff Assignment | Discovery Calls Scheduled
+- Table of all clients: Client Name | Business Name | Country | Plan | Status | Discovery Date | Assigned Staff | Actions
+- Status badges colour coded:
+  - "Discovery Pending" — amber
+  - "Brief Signed" — teal
+  - "Staff Assigned" — gold
+  - "Active" — green
+  - "On Hold" — grey
+- Action buttons per row: View | Edit | Generate PDF
+- Prominent "+ Add New Client" button (gold, top right)
+- Search bar to search clients by name or business
+
+---
+
+PAGE 2 — NEW CLIENT / DISCOVERY FORM
+
+This page is used live during a discovery call — Umang fills this in while speaking to the client on screen share.
+
+Divide into clear sections with gold section headers:
+
+SECTION A — CLIENT DETAILS
+- Full Name (required)
+- Business Name (required)
+- Email Address (required)
+- WhatsApp Number (with country code)
+- Country / Location (required)
+- Time Zone (required)
+- How did they hear about Karyaa? (dropdown: Zyblz referral / MESHA referral / LinkedIn / WhatsApp / Cold call / Other)
+- Karyaa Plan Selected (dropdown: Starter $200/month / Growth $400/month / Pro $1200/month / Enterprise)
+- Payment Status (dropdown: Advance received / Invoice sent / Pending)
+- Contract Start Date
+
+SECTION B — THEIR BUSINESS
+- Type of business (multi-select checkboxes): Indian grocery importer / Indian grocery wholesaler-distributor / Indian grocery retailer / Indian restaurant chain / Indian food manufacturer / Online e-commerce seller / Other (with text field)
+- Countries they sell in (text field)
+- Annual revenue range (dropdown: Under $500k / $500k–$2M / $2M–$5M / $5M+ / Prefer not to say)
+- Number of current employees
+- Do they currently have any back-office staff? (Yes/No + text field)
+- What software/tools do they use? (checkboxes: QuickBooks / Xero / Excel / Shopify / Amazon Seller / Custom ERP / WhatsApp Business / Other)
+
+SECTION C — THE PAIN POINTS
+Add a gold callout box at the top of this section with the text: "Ask: What takes up most of your time that you wish someone else could handle?"
+- Top 3 operational pain points (3 separate text areas labelled Pain Point 1, Pain Point 2, Pain Point 3)
+- How many hours per week on admin? (dropdown: 1–5 / 5–10 / 10–20 / 20+ hours)
+- What would they do with that time if freed up? (text area)
+- Have they tried outsourcing before? (Yes/No toggle)
+  - If Yes: What happened? Why didn't it work? (text area appears)
+
+SECTION D — TASKS FOR KARYAA
+A full checklist — client checks everything they need:
+
+Data & Catalogue:
+- Product listing and catalogue management
+- Price updates across catalogues
+- Stock level management
+- Buyer portal data entry
+
+Order Processing:
+- Processing incoming orders
+- Coordinating with suppliers
+- Purchase order generation
+- Invoice creation and matching
+
+Supplier & Research:
+- Finding new Indian suppliers
+- Getting quotes and comparing prices
+- Verifying supplier credentials
+- Following up on enquiries
+
+Customer Support:
+- Responding to buyer queries
+- Order status updates
+- Complaint coordination
+- WhatsApp and email responses
+
+Operations & Admin:
+- Documentation management
+- Shipping document tracking
+- General admin tasks
+- Reporting and data analysis
+
+Research:
+- Market research
+- Competitor analysis
+- Product research
+- Amazon / marketplace research
+
+Then below the checklist:
+- Priority task — the #1 thing they need done first (text field)
+- Tasks OUT OF SCOPE — anything they do NOT want outsourced (text field)
+
+SECTION E — COMMUNICATION & WORKING STYLE
+- Preferred communication method (dropdown: WhatsApp / Email / WhatsApp + Email / Video calls)
+- How often do they want updates? (dropdown: Real-time / End of each day / Twice a week / Weekly)
+- Preferred update format (dropdown: WhatsApp message / Email summary / Shared Google Sheet / Other)
+- Their working hours (text field — e.g. "9am–6pm EST")
+- Expected response time from Karyaa staff (dropdown: Within 1 hour / Within 4 hours / Same day / Next business day)
+- Language preferences for staff member (checkboxes: English / Hindi / Gujarati / Other)
+
+SECTION F — SUCCESS & GOALS
+Add a gold callout box at the top: "Ask: What does success look like for you after 3 months with Karyaa?"
+- What does success look like after 3 months? (text area)
+- The ONE thing that, if Karyaa does it well, would make them renew without question? (text area)
+- Any concerns or hesitations about this service? (text area)
+- Notes from the call (large free text area for anything else discussed)
+
+SECTION G — KARYAA INTERNAL (clearly labelled — NOT shown on client PDF)
+- Assigned Karyaa account manager (dropdown: Umang / Kaushal / Other)
+- Staff member assigned (text field — fill in later)
+- Staff start date
+- Internal notes (large text area)
+- Follow-up actions (text area)
+
+Bottom of form — two buttons:
+- SAVE DRAFT (teal button) — saves without completing
+- SAVE & GENERATE CLIENT BRIEF (gold button) — saves and goes to PDF preview
+
+Form must auto-save every 60 seconds with a small "Auto-saved" toast notification in the bottom right corner.
+
+---
+
+PAGE 3 — CLIENT BRIEF (PDF PREVIEW + DOWNLOAD)
+
+After discovery form is saved, auto-generate a clean Client Brief PDF containing:
+- Karyaa name and "YOUR TEAM IN INDIA" at the top
+- Date, Client Name, Business Name, Plan, Contract Start Date
+- Services Agreed section — lists all checked tasks from Section D
+- Communication Protocol section — from Section E answers
+- Success Goals section — from Section F answers
+- What is Out of Scope section
+- Signature block at the bottom:
+  "Client Signature: _________________ Date: _______"
+  "Karyaa Representative: _____________ Date: _______"
+  "Authorised by Karyaa — karyaa.co | hello@karyaa.co"
+- Professional layout using navy and gold colours
+- Download PDF button
+- Send by Email button (opens default mail client with PDF attached)
+
+---
+
+PAGE 4 — CLIENT DETAIL VIEW
+
+Clicking View on any client shows:
+- All discovery form data in clean read-only layout
+- Current status with dropdown to update status
+- Timeline: date added / brief generated / staff assigned / went live
+- Assigned staff member details
+- Notes section — can append new timestamped notes
+- Buttons: Edit | Generate PDF | Mark Active | Archive
+
+---
+
+PAGE 5 — STAFF MANAGEMENT
+
+Simple table: Name | Role | Skills | Availability | Currently Assigned To | Start Date
+
+Add new staff form:
+- Name, contact details, skills (checkboxes matching service categories above), salary (internal, not shown to clients), status (Available / Assigned / Training / On bench)
+
+---
+
+ADDITIONAL REQUIREMENTS
+
+1. All data saves to SQLite — persists between sessions
+2. Form auto-saves every 60 seconds with toast notification
+3. Mobile responsive
+4. Print-friendly CSS on the client brief page
+5. Simple password login page to protect all data. Password: karyaa2024. Show a gold padlock icon on the login page.
+6. Flash messages for all save/success/error actions
+7. Search bar on dashboard
+
+---
+
+NAVIGATION
+
+Top nav bar (dark navy background, gold logo text):
+- Dashboard
+- New Client (highlighted in gold)
+- Staff
+- Logout
+
+---
+
+SAMPLE DATA — Pre-populate on first run:
+
+Client: Devang Patel
+Business: US-based Indian grocery distribution
+Country: USA
+Plan: Growth — $400/month
+Status: Discovery Pending
+Discovery Date: Today's date
+Notes: "First Karyaa client. 6 months advance paid ($2,400). Discovery call scheduled with Umang."
+
+---
+
+TECHNICAL SETUP FOR REPLIT
+
+- Run: pip install flask reportlab in the shell before starting
+- Main file: app.py
+- Folders: templates/ for all HTML files, static/ for CSS
+- Database file: karyaa.db — auto-created on first run
+- Run with: python app.py
+- Port: 5000

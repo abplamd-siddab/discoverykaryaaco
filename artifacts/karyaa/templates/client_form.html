@@ -1,0 +1,383 @@
+{% extends "_base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Client{% else %}New Client{% endif %} — Karyaa{% endblock %}
+
+{% set is_row = client is not none and client.keys is defined %}
+
+{# value(key) — read field; works for sqlite Row (saved client) and dict (request form) #}
+{% macro value(key, default='') -%}
+  {%- if is_row -%}{{ client[key] if client[key] is not none else default }}
+  {%- elif form -%}{{ form.get(key, default) }}
+  {%- else -%}{{ default }}{%- endif -%}
+{%- endmacro %}
+
+{# list_value(key) — returns a python list for multi-checkbox fields #}
+{% macro is_checked(key, option) -%}
+  {%- if is_row -%}
+    {%- set vals = parse_json_field(client[key]) -%}
+    {%- if option in vals %}checked{% endif -%}
+  {%- elif form and form.getlist is defined -%}
+    {%- if option in form.getlist(key) %}checked{% endif -%}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro is_selected(key, option) -%}
+  {%- if value(key) == option %}selected{% endif -%}
+{%- endmacro %}
+
+{% block body %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">{% if mode == 'edit' %}Edit Discovery{% else %}New Discovery Call{% endif %}</div>
+      <h1>{{ value('full_name') or 'Client Discovery' }}</h1>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Back to Dashboard</a>
+  </div>
+
+  <form method="post" id="clientForm" data-client-id="{{ client['id'] if is_row else 0 }}">
+
+  <!-- SECTION A -->
+  <div class="form-section">
+    <h3><span class="section-title">Client Details</span>Section A</h3>
+    <div class="form-row">
+      <div class="field">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" name="full_name" value="{{ value('full_name') }}" required>
+      </div>
+      <div class="field">
+        <label>Business Name <span class="req">*</span></label>
+        <input type="text" name="business_name" value="{{ value('business_name') }}" required>
+      </div>
+      <div class="field">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" name="email" value="{{ value('email') }}" required>
+      </div>
+      <div class="field">
+        <label>WhatsApp Number</label>
+        <input type="tel" name="whatsapp" value="{{ value('whatsapp') }}" placeholder="+1 555 0100">
+      </div>
+      <div class="field">
+        <label>Country / Location <span class="req">*</span></label>
+        <input type="text" name="country" value="{{ value('country') }}" required>
+      </div>
+      <div class="field">
+        <label>Time Zone <span class="req">*</span></label>
+        <input type="text" name="timezone" value="{{ value('timezone') }}" placeholder="EST, PST, GMT…" required>
+      </div>
+      <div class="field">
+        <label>How did they hear about Karyaa?</label>
+        <select name="referral_source">
+          <option value="">— Select —</option>
+          {% for opt in REFERRAL_SOURCES %}
+          <option value="{{ opt }}" {{ is_selected('referral_source', opt) }}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Karyaa Plan Selected</label>
+        <select name="plan">
+          <option value="">— Select —</option>
+          {% for opt in PLANS %}
+          <option value="{{ opt }}" {{ is_selected('plan', opt) }}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Payment Status</label>
+        <select name="payment_status">
+          <option value="">— Select —</option>
+          {% for opt in PAYMENT_STATUSES %}
+          <option value="{{ opt }}" {{ is_selected('payment_status', opt) }}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Contract Start Date</label>
+        <input type="date" name="contract_start_date" value="{{ value('contract_start_date') }}">
+      </div>
+      <div class="field">
+        <label>Discovery Date</label>
+        <input type="date" name="discovery_date" value="{{ value('discovery_date') or today }}">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="form-section">
+    <h3><span class="section-title">Their Business</span>Section B</h3>
+
+    <div class="form-row full">
+      <div class="field">
+        <label>Type of Business (select all that apply)</label>
+        <div class="checkbox-group">
+          {% for t in BUSINESS_TYPES %}
+          <label><input type="checkbox" name="business_types" value="{{ t }}" {{ is_checked('business_types', t) }}> {{ t }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="field">
+        <label>If Other, describe</label>
+        <input type="text" name="business_other" value="{{ value('business_other') }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Countries They Sell In</label>
+        <input type="text" name="countries_sold" value="{{ value('countries_sold') }}" placeholder="USA, UK, Canada…">
+      </div>
+      <div class="field">
+        <label>Annual Revenue Range</label>
+        <select name="revenue_range">
+          <option value="">— Select —</option>
+          {% for opt in REVENUE_RANGES %}<option value="{{ opt }}" {{ is_selected('revenue_range', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Number of Current Employees</label>
+        <input type="text" name="employee_count" value="{{ value('employee_count') }}">
+      </div>
+      <div class="field">
+        <label>Has Back-Office Staff?</label>
+        <div class="toggle-row">
+          <label><input type="radio" name="has_backoffice" value="Yes" {% if value('has_backoffice') == 'Yes' %}checked{% endif %}> Yes</label>
+          <label><input type="radio" name="has_backoffice" value="No"  {% if value('has_backoffice') == 'No' %}checked{% endif %}> No</label>
+        </div>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>If Yes, details</label>
+        <input type="text" name="backoffice_details" value="{{ value('backoffice_details') }}">
+      </div>
+    </div>
+
+    <div class="form-row full">
+      <div class="field">
+        <label>Software / Tools They Use</label>
+        <div class="checkbox-group">
+          {% for s in SOFTWARE_OPTIONS %}
+          <label><input type="checkbox" name="software_used" value="{{ s }}" {{ is_checked('software_used', s) }}> {{ s }}</label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C -->
+  <div class="form-section">
+    <h3><span class="section-title">The Pain Points</span>Section C</h3>
+    <div class="callout">
+      <p class="ask">Ask: “What takes up most of your time that you wish someone else could handle?”</p>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Pain Point 1</label>
+        <textarea name="pain_point_1">{{ value('pain_point_1') }}</textarea>
+      </div>
+      <div class="field">
+        <label>Pain Point 2</label>
+        <textarea name="pain_point_2">{{ value('pain_point_2') }}</textarea>
+      </div>
+      <div class="field">
+        <label>Pain Point 3</label>
+        <textarea name="pain_point_3">{{ value('pain_point_3') }}</textarea>
+      </div>
+      <div class="field">
+        <label>Hours per week on admin</label>
+        <select name="admin_hours">
+          <option value="">— Select —</option>
+          {% for opt in ADMIN_HOURS %}<option value="{{ opt }}" {{ is_selected('admin_hours', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>What would they do with that time if freed up?</label>
+        <textarea name="time_freed_use">{{ value('time_freed_use') }}</textarea>
+      </div>
+      <div class="field">
+        <label>Tried outsourcing before?</label>
+        <div class="toggle-row">
+          <label><input type="radio" name="outsourced_before" value="Yes" {% if value('outsourced_before') == 'Yes' %}checked{% endif %}> Yes</label>
+          <label><input type="radio" name="outsourced_before" value="No" {% if value('outsourced_before') == 'No' %}checked{% endif %}> No</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>If Yes — what happened? Why didn't it work?</label>
+        <textarea name="outsource_history">{{ value('outsource_history') }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION D -->
+  <div class="form-section">
+    <h3><span class="section-title">Tasks for Karyaa</span>Section D</h3>
+    {% for group, items in TASK_GROUPS.items() %}
+    <div class="task-group">
+      <h5>{{ group }}</h5>
+      <div class="checkbox-group">
+        {% for item in items %}
+        <label><input type="checkbox" name="tasks_selected" value="{{ item }}" {{ is_checked('tasks_selected', item) }}> {{ item }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="form-row">
+      <div class="field">
+        <label>Priority Task — the #1 thing they need done first</label>
+        <input type="text" name="priority_task" value="{{ value('priority_task') }}">
+      </div>
+      <div class="field">
+        <label>Tasks OUT OF SCOPE — what NOT to outsource</label>
+        <input type="text" name="out_of_scope" value="{{ value('out_of_scope') }}">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION E -->
+  <div class="form-section">
+    <h3><span class="section-title">Communication & Working Style</span>Section E</h3>
+    <div class="form-row">
+      <div class="field">
+        <label>Preferred Communication Method</label>
+        <select name="comm_method">
+          <option value="">— Select —</option>
+          {% for opt in COMM_METHODS %}<option value="{{ opt }}" {{ is_selected('comm_method', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>How often do they want updates?</label>
+        <select name="update_frequency">
+          <option value="">— Select —</option>
+          {% for opt in UPDATE_FREQUENCIES %}<option value="{{ opt }}" {{ is_selected('update_frequency', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Preferred Update Format</label>
+        <select name="update_format">
+          <option value="">— Select —</option>
+          {% for opt in UPDATE_FORMATS %}<option value="{{ opt }}" {{ is_selected('update_format', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Their Working Hours</label>
+        <input type="text" name="working_hours" value="{{ value('working_hours') }}" placeholder="e.g. 9am–6pm EST">
+      </div>
+      <div class="field">
+        <label>Expected Response Time from Karyaa Staff</label>
+        <select name="response_time">
+          <option value="">— Select —</option>
+          {% for opt in RESPONSE_TIMES %}<option value="{{ opt }}" {{ is_selected('response_time', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Language Preferences for Staff Member</label>
+        <div class="checkbox-group">
+          {% for l in LANGUAGES %}
+          <label><input type="checkbox" name="languages" value="{{ l }}" {{ is_checked('languages', l) }}> {{ l }}</label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION F -->
+  <div class="form-section">
+    <h3><span class="section-title">Success & Goals</span>Section F</h3>
+    <div class="callout">
+      <p class="ask">Ask: “What does success look like for you after 3 months with Karyaa?”</p>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>What does success look like after 3 months?</label>
+        <textarea name="success_3mo">{{ value('success_3mo') }}</textarea>
+      </div>
+      <div class="field">
+        <label>The ONE thing that would make them renew without question</label>
+        <textarea name="renew_factor">{{ value('renew_factor') }}</textarea>
+      </div>
+      <div class="field">
+        <label>Any concerns or hesitations about this service?</label>
+        <textarea name="concerns">{{ value('concerns') }}</textarea>
+      </div>
+      <div class="field">
+        <label>Notes from the call</label>
+        <textarea name="call_notes" rows="5">{{ value('call_notes') }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION G — INTERNAL -->
+  <div class="form-section internal">
+    <h3><span class="section-title">Karyaa Internal</span>Section G</h3>
+    <div class="form-row">
+      <div class="field">
+        <label>Assigned Karyaa Account Manager</label>
+        <select name="account_manager">
+          <option value="">— Select —</option>
+          {% for opt in ACCOUNT_MANAGERS %}<option value="{{ opt }}" {{ is_selected('account_manager', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Staff Member Assigned</label>
+        <input type="text" name="assigned_staff" value="{{ value('assigned_staff') }}">
+      </div>
+      <div class="field">
+        <label>Staff Start Date</label>
+        <input type="date" name="staff_start_date" value="{{ value('staff_start_date') }}">
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Internal Notes</label>
+        <textarea name="internal_notes" rows="4">{{ value('internal_notes') }}</textarea>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Follow-Up Actions</label>
+        <textarea name="followup_actions" rows="3">{{ value('followup_actions') }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" name="action" value="draft" class="btn btn-teal">Save Draft</button>
+    <button type="submit" name="action" value="save" class="btn btn-gold">Save & Generate Client Brief</button>
+  </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast">Auto-saved</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const form = document.getElementById('clientForm');
+    if (!form) return;
+    const toast = document.getElementById('toast');
+    let clientId = parseInt(form.dataset.clientId || '0', 10);
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    async function autosave() {
+      try {
+        const fd = new FormData(form);
+        const url = `/clients/${clientId}/autosave`;
+        const res = await fetch(url, { method: 'POST', body: fd });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.client_id && clientId === 0) {
+          clientId = data.client_id;
+          form.dataset.clientId = clientId;
+          // Update URL silently so further saves target the same draft
+          history.replaceState({}, '', `/clients/${clientId}/edit`);
+        }
+        showToast('Auto-saved');
+      } catch (e) { /* offline ok */ }
+    }
+
+    setInterval(autosave, 60000);
+  })();
+</script>
+{% endblock %}

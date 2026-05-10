@@ -1,0 +1,23 @@
+{% extends "_base.html" %}
+{% block title %}Sign in — Karyaa{% endblock %}
+{% block body %}
+<div class="login-shell">
+  <div class="login-card">
+    <div class="lock" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    </div>
+    <h1>karyaa</h1>
+    <div class="sub">Operations &mdash; Internal Access</div>
+    <form method="post">
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autofocus autocomplete="current-password">
+      </div>
+      <button class="btn btn-gold" type="submit">Enter</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

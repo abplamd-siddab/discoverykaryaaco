@@ -1,0 +1,105 @@
+{% extends "_base.html" %}
+{% block title %}Staff — Karyaa{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">Karyaa Operations</div>
+      <h1>Staff Management</h1>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom: 32px;">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Skills</th>
+          <th>Availability</th>
+          <th>Currently Assigned To</th>
+          <th>Start Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in staff %}
+        {% set badge = {'Available':'green','Assigned':'gold','Training':'teal','On bench':'grey'}.get(s['availability'], 'grey') %}
+        <tr>
+          <td><strong>{{ s['name'] }}</strong><br><span style="color:var(--grey); font-size:.78rem;">{{ s['contact'] }}</span></td>
+          <td>{{ s['role'] or '—' }}</td>
+          <td>{% for sk in parse_json_field(s['skills']) %}<span class="tag-chip">{{ sk }}</span>{% else %}—{% endfor %}</td>
+          <td><span class="badge badge-{{ badge }}">{{ s['availability'] }}</span></td>
+          <td>{{ s['assigned_to'] or '—' }}</td>
+          <td>{{ s['start_date'] or '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('staff_delete', sid=s['id']) }}" onsubmit="return confirm('Remove this staff member?');">
+              <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--grey);">No staff members yet. Add one below.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-section">
+    <h3><span class="section-title">Add Staff Member</span>New</h3>
+    <form method="post" action="{{ url_for('staff_new') }}">
+      <div class="form-row">
+        <div class="field">
+          <label>Name <span class="req">*</span></label>
+          <input type="text" name="name" required>
+        </div>
+        <div class="field">
+          <label>Contact (email / phone)</label>
+          <input type="text" name="contact">
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <input type="text" name="role" placeholder="e.g. Operations Associate">
+        </div>
+        <div class="field">
+          <label>Salary (internal — not shown to clients)</label>
+          <input type="number" step="0.01" name="salary">
+        </div>
+        <div class="field">
+          <label>Availability</label>
+          <select name="availability">
+            <option>Available</option>
+            <option>Assigned</option>
+            <option>Training</option>
+            <option>On bench</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Currently Assigned To</label>
+          <input type="text" name="assigned_to">
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" name="start_date">
+        </div>
+      </div>
+
+      <div class="form-row full" style="margin-top: 18px;">
+        <div class="field">
+          <label>Skills (matches service categories)</label>
+          <div class="checkbox-group">
+            {% for cat in TASK_GROUPS.keys() %}
+            <label><input type="checkbox" name="skills" value="{{ cat }}"> {{ cat }}</label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-gold" type="submit">Add Staff Member</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "_base.html" %}
+{% block title %}Client Brief — {{ client['full_name'] }}{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">Client Brief Preview</div>
+      <h1>{{ client['full_name'] }}</h1>
+    </div>
+    <a href="{{ url_for('view_client', client_id=client['id']) }}" class="btn btn-ghost">← Back</a>
+  </div>
+
+  <div class="brief-actions">
+    <a class="btn btn-gold" href="{{ url_for('client_brief_pdf', client_id=client['id']) }}">Download PDF</a>
+    <a class="btn btn-teal" href="mailto:{{ client['email'] }}?subject=Karyaa%20Client%20Brief%20%E2%80%94%20{{ client['business_name']|urlencode }}&body=Hi%20{{ client['full_name']|urlencode }}%2C%0D%0A%0D%0APlease%20find%20your%20Karyaa%20client%20brief%20attached.%0D%0A%0D%0AThank%20you%2C%0D%0AKaryaa%20Team">Send by Email</a>
+    <button class="btn btn-ghost" onclick="window.print()">Print</button>
+  </div>
+
+  <div class="brief-shell">
+    <h1>karyaa</h1>
+    <div class="tagline">Your Team in India</div>
+    <hr class="gold">
+
+    <h2>Client Brief</h2>
+    <div class="brief-meta">
+      <div class="k">Date</div><div>{{ today }}</div>
+      <div class="k">Client Name</div><div>{{ client['full_name'] or '—' }}</div>
+      <div class="k">Business</div><div>{{ client['business_name'] or '—' }}</div>
+      <div class="k">Plan</div><div>{{ client['plan'] or '—' }}</div>
+      <div class="k">Contract Start</div><div>{{ client['contract_start_date'] or '—' }}</div>
+    </div>
+
+    <hr class="gold">
+    <h2>Services Agreed</h2>
+    {% set tasks = parse_json_field(client['tasks_selected']) %}
+    {% if tasks %}<ul>{% for t in tasks %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% else %}<p>No services agreed yet.</p>{% endif %}
+    {% if client['priority_task'] %}<p><strong>Priority Task:</strong> {{ client['priority_task'] }}</p>{% endif %}
+
+    <hr class="gold">
+    <h2>Communication Protocol</h2>
+    <div class="brief-meta">
+      <div class="k">Method</div><div>{{ client['comm_method'] or '—' }}</div>
+      <div class="k">Frequency</div><div>{{ client['update_frequency'] or '—' }}</div>
+      <div class="k">Format</div><div>{{ client['update_format'] or '—' }}</div>
+      <div class="k">Working hours</div><div>{{ client['working_hours'] or '—' }}</div>
+      <div class="k">Response time</div><div>{{ client['response_time'] or '—' }}</div>
+      <div class="k">Staff languages</div><div>{{ parse_json_field(client['languages'])|join(', ') or '—' }}</div>
+    </div>
+
+    <hr class="gold">
+    <h2>Success Goals</h2>
+    {% if client['success_3mo'] %}<p><strong>Success after 3 months:</strong> {{ client['success_3mo'] }}</p>{% endif %}
+    {% if client['renew_factor'] %}<p><strong>The one thing for renewal:</strong> {{ client['renew_factor'] }}</p>{% endif %}
+    {% if client['concerns'] %}<p><strong>Client concerns:</strong> {{ client['concerns'] }}</p>{% endif %}
+    {% if not (client['success_3mo'] or client['renew_factor'] or client['concerns']) %}<p>No success criteria captured.</p>{% endif %}
+
+    <hr class="gold">
+    <h2>What Is Out of Scope</h2>
+    <p>{{ client['out_of_scope'] or 'Nothing explicitly out of scope.' }}</p>
+
+    <hr class="gold">
+    <p style="margin-top:32px;"><strong>Client Signature:</strong> <span class="signature-line"></span> &nbsp;&nbsp;<strong>Date:</strong> ___________</p>
+    <p><strong>Karyaa Representative:</strong> <span class="signature-line"></span> &nbsp;&nbsp;<strong>Date:</strong> ___________</p>
+
+    <p class="footer">Authorised by Karyaa &middot; karyaa.co &middot; hello@karyaa.co</p>
+  </div>
+</div>
+{% endblock %}

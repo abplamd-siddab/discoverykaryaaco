@@ -1,0 +1,145 @@
+{% extends "_base.html" %}
+{% block title %}{{ client['full_name'] }} — Karyaa{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <div class="eyebrow">Client Detail</div>
+      <h1>{{ client['full_name'] }}</h1>
+      <p>{{ client['business_name'] }} &middot; {{ client['country'] }}</p>
+    </div>
+    <div class="actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="{{ url_for('edit_client', client_id=client['id']) }}">Edit</a>
+      <a class="btn btn-gold" href="{{ url_for('client_brief', client_id=client['id']) }}">Generate PDF</a>
+      <form method="post" action="{{ url_for('update_status', client_id=client['id']) }}" style="display:inline;">
+        <input type="hidden" name="status" value="Active">
+        <button class="btn btn-teal" type="submit">Mark Active</button>
+      </form>
+      <form method="post" action="{{ url_for('archive_client', client_id=client['id']) }}" style="display:inline;">
+        <button class="btn btn-danger" type="submit">Archive</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <div>
+      <div class="card">
+        <h3>Overview</h3>
+        <div class="kv"><div class="k">Status</div>
+          <div class="v">
+            <form method="post" action="{{ url_for('update_status', client_id=client['id']) }}" style="display:flex; gap:8px; align-items:center;">
+              <select name="status" class="" style="background:var(--navy); border:1px solid #1f3653; color:white; padding:6px 10px; border-radius:3px;">
+                {% for s in STATUSES %}
+                <option value="{{ s }}" {% if client['status'] == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+            </form>
+          </div>
+        </div>
+        <div class="kv"><div class="k">Plan</div><div class="v">{{ client['plan'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Email</div><div class="v">{{ client['email'] or '—' }}</div></div>
+        <div class="kv"><div class="k">WhatsApp</div><div class="v">{{ client['whatsapp'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Time Zone</div><div class="v">{{ client['timezone'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Discovery Date</div><div class="v">{{ client['discovery_date'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Contract Start</div><div class="v">{{ client['contract_start_date'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Payment Status</div><div class="v">{{ client['payment_status'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Referral</div><div class="v">{{ client['referral_source'] or '—' }}</div></div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Their Business</h3>
+        <div class="kv"><div class="k">Business Type</div><div class="v">
+          {% for t in parse_json_field(client['business_types']) %}<span class="tag-chip">{{ t }}</span>{% else %}—{% endfor %}
+          {% if client['business_other'] %} <span class="tag-chip">{{ client['business_other'] }}</span>{% endif %}
+        </div></div>
+        <div class="kv"><div class="k">Sells in</div><div class="v">{{ client['countries_sold'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Revenue Range</div><div class="v">{{ client['revenue_range'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Employees</div><div class="v">{{ client['employee_count'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Back-office staff</div><div class="v">{{ client['has_backoffice'] or '—' }}{% if client['backoffice_details'] %} — {{ client['backoffice_details'] }}{% endif %}</div></div>
+        <div class="kv"><div class="k">Software</div><div class="v">{% for s in parse_json_field(client['software_used']) %}<span class="tag-chip">{{ s }}</span>{% else %}—{% endfor %}</div></div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Pain Points</h3>
+        <div class="kv"><div class="k">Pain 1</div><div class="v">{{ client['pain_point_1'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Pain 2</div><div class="v">{{ client['pain_point_2'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Pain 3</div><div class="v">{{ client['pain_point_3'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Admin hrs/week</div><div class="v">{{ client['admin_hours'] or '—' }}</div></div>
+        <div class="kv"><div class="k">If freed up…</div><div class="v">{{ client['time_freed_use'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Outsourced before</div><div class="v">{{ client['outsourced_before'] or '—' }}{% if client['outsource_history'] %} — {{ client['outsource_history'] }}{% endif %}</div></div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Tasks Selected</h3>
+        <div>
+          {% for t in parse_json_field(client['tasks_selected']) %}
+            <span class="tag-chip">{{ t }}</span>
+          {% else %}<p>None selected.</p>{% endfor %}
+        </div>
+        <div class="kv" style="margin-top:14px;"><div class="k">Priority</div><div class="v">{{ client['priority_task'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Out of scope</div><div class="v">{{ client['out_of_scope'] or '—' }}</div></div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Communication</h3>
+        <div class="kv"><div class="k">Method</div><div class="v">{{ client['comm_method'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Frequency</div><div class="v">{{ client['update_frequency'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Format</div><div class="v">{{ client['update_format'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Working hours</div><div class="v">{{ client['working_hours'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Response time</div><div class="v">{{ client['response_time'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Languages</div><div class="v">{% for l in parse_json_field(client['languages']) %}<span class="tag-chip">{{ l }}</span>{% else %}—{% endfor %}</div></div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Success & Goals</h3>
+        <div class="kv"><div class="k">Success @ 3mo</div><div class="v">{{ client['success_3mo'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Renewal driver</div><div class="v">{{ client['renew_factor'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Concerns</div><div class="v">{{ client['concerns'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Call notes</div><div class="v">{{ client['call_notes'] or '—' }}</div></div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Karyaa Internal</h3>
+        <div class="kv"><div class="k">Account manager</div><div class="v">{{ client['account_manager'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Assigned staff</div><div class="v">{{ client['assigned_staff'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Staff start</div><div class="v">{{ client['staff_start_date'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Internal notes</div><div class="v">{{ client['internal_notes'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Follow-up</div><div class="v">{{ client['followup_actions'] or '—' }}</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Timeline</h3>
+        {% for t in timeline %}
+          <div class="timeline-item">
+            <div class="dot"></div>
+            <div>
+              <div class="when">{{ t['event_date'] }}</div>
+              <div class="what">{{ t['event'] }}</div>
+            </div>
+          </div>
+        {% else %}<p>No events yet.</p>{% endfor %}
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <h3>Notes</h3>
+        <form method="post" action="{{ url_for('add_note', client_id=client['id']) }}" style="margin-bottom: 14px;">
+          <div class="field">
+            <textarea name="note" placeholder="Add a timestamped note…" required></textarea>
+          </div>
+          <button class="btn btn-gold btn-sm" type="submit" style="margin-top:8px;">Add Note</button>
+        </form>
+        {% for n in notes %}
+          <div class="note-item">
+            <div class="when">{{ n['created_at'] }}</div>
+            <div>{{ n['note'] }}</div>
+          </div>
+        {% else %}<p>No notes yet.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

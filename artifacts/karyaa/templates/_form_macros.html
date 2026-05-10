@@ -1,0 +1,3 @@
+{% macro field_value(form, key, default='') %}{% if form is mapping %}{{ form.get(key, default) or default }}{% else %}{{ form[key] if form[key] is not none else default }}{% endif %}{% endmacro %}
+
+{% macro list_values(form, key) %}{% if form is mapping %}{{ (form.getlist(key) if form.getlist is defined else form.get(key, [])) }}{% else %}{{ parse_json_field(form[key]) }}{% endif %}{% endmacro %}

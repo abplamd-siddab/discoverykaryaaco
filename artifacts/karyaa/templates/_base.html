@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Karyaa Operations{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  {% if logged_in %}
+  <nav class="topnav">
+    <a href="{{ url_for('dashboard') }}" class="brand">
+      <span class="name">karyaa</span>
+      <span class="tagline">Your Team in India</span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('new_client') }}" class="gold {% if request.endpoint == 'new_client' %}active{% endif %}">+ New Client</a>
+      <a href="{{ url_for('staff_list') }}" class="{% if request.endpoint == 'staff_list' %}active{% endif %}">Staff</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" id="flashStack">
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block body %}{% endblock %}
+
+  <script>
+    // Auto-dismiss flash messages
+    setTimeout(() => {
+      const stack = document.getElementById('flashStack');
+      if (stack) stack.style.transition = 'opacity .4s', stack.style.opacity = '0';
+      setTimeout(() => stack && stack.remove(), 500);
+    }, 4000);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
