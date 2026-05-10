@@ -234,7 +234,9 @@
 
   <!-- SECTION E -->
   <div class="form-section">
-    <h3><span class="section-title">Communication & Working Style</span>Section E</h3>
+    <h3><span class="section-title">Communication Structure &amp; Daily Flow</span>Section E</h3>
+
+    <!-- Original comms fields -->
     <div class="form-row">
       <div class="field">
         <label>Preferred Communication Method</label>
@@ -277,6 +279,110 @@
         </div>
       </div>
     </div>
+
+    <hr class="divider" style="margin: 28px 0 22px;">
+
+    <!-- WhatsApp Group Setup -->
+    <div class="subsection-label">WhatsApp Group Setup</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Group Name</label>
+        <input type="text" name="wa_group_name" id="wa_group_name"
+               value="{{ value('wa_group_name') }}"
+               placeholder="Karyaa | [Client Business Name]">
+      </div>
+      <div class="field">
+        <label>Who from client side joins the group?</label>
+        <input type="text" name="wa_group_members" value="{{ value('wa_group_members') }}"
+               placeholder="e.g. Devang only / Devang + his manager">
+      </div>
+      <div class="field">
+        <label>Karyaa supervisor in the group?</label>
+        <div class="locked-yes">
+          <span class="lock-badge">Yes — Always</span>
+          <input type="hidden" name="wa_supervisor_in_group" value="Yes">
+        </div>
+      </div>
+      <div class="field">
+        <label>Candidate in the group?</label>
+        <div class="locked-yes">
+          <span class="lock-badge">Yes — Always</span>
+          <input type="hidden" name="wa_candidate_in_group" value="Yes">
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" style="margin: 24px 0 22px;">
+
+    <!-- Daily Task Flow -->
+    <div class="subsection-label">Daily Task Flow</div>
+    <div class="form-row">
+      <div class="field">
+        <label>How will the client give tasks to the candidate?</label>
+        <select name="task_delivery_method">
+          <option value="">— Select —</option>
+          {% for opt in TASK_DELIVERY_METHODS %}<option value="{{ opt }}" {{ is_selected('task_delivery_method', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>What time will the client send tasks or instructions?</label>
+        <input type="text" name="task_time" value="{{ value('task_time') }}" placeholder="e.g. By 10am EST">
+      </div>
+      <div class="field">
+        <label>How will the candidate confirm task receipt?</label>
+        <select name="task_confirmation">
+          <option value="">— Select —</option>
+          {% for opt in TASK_CONFIRMATION_OPTS %}<option value="{{ opt }}" {{ is_selected('task_confirmation', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>How will completed work be delivered back to client?</label>
+        <select name="work_delivery">
+          <option value="">— Select —</option>
+          {% for opt in WORK_DELIVERY_OPTS %}<option value="{{ opt }}" {{ is_selected('work_delivery', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <hr class="divider" style="margin: 24px 0 22px;">
+
+    <!-- Daily Reporting -->
+    <div class="subsection-label">Daily Reporting</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Will candidate send a daily end-of-day summary?</label>
+        <div class="toggle-row">
+          <label><input type="radio" name="daily_summary" value="Yes" {% if value('daily_summary', 'Yes') == 'Yes' %}checked{% endif %}> Yes</label>
+          <label><input type="radio" name="daily_summary" value="No"  {% if value('daily_summary', 'Yes') == 'No' %}checked{% endif %}> No</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Format of daily summary</label>
+        <select name="daily_summary_format">
+          <option value="">— Select —</option>
+          {% for opt in DAILY_SUMMARY_FORMATS %}<option value="{{ opt }}" {{ is_selected('daily_summary_format', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Preferred time for daily summary</label>
+        <input type="text" name="daily_summary_time" value="{{ value('daily_summary_time') }}" placeholder="e.g. By 6pm EST">
+      </div>
+    </div>
+
+    <hr class="divider" style="margin: 24px 0 22px;">
+
+    <!-- Direct Communication -->
+    <div class="subsection-label">Direct Communication</div>
+    <div class="form-row">
+      <div class="field">
+        <label>Can the client call the candidate directly on WhatsApp?</label>
+        <select name="direct_call">
+          <option value="">— Select —</option>
+          {% for opt in DIRECT_CALL_OPTS %}<option value="{{ opt }}" {{ is_selected('direct_call', opt) }}>{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
   </div>
 
   <!-- SECTION F -->
@@ -378,6 +484,28 @@
     }
 
     setInterval(autosave, 60000);
+  })();
+
+  // Auto-fill WhatsApp group name from business name
+  (function () {
+    const bizInput = document.querySelector('input[name="business_name"]');
+    const groupInput = document.getElementById('wa_group_name');
+    if (!bizInput || !groupInput) return;
+
+    function suggestGroupName() {
+      const biz = bizInput.value.trim();
+      if (biz && !groupInput.value) {
+        groupInput.placeholder = `Karyaa | ${biz}`;
+      } else if (!biz) {
+        groupInput.placeholder = 'Karyaa | [Client Business Name]';
+      }
+    }
+
+    bizInput.addEventListener('input', suggestGroupName);
+    // Also pre-fill if field is empty on load
+    if (!groupInput.value && bizInput.value.trim()) {
+      groupInput.placeholder = `Karyaa | ${bizInput.value.trim()}`;
+    }
   })();
 </script>
 {% endblock %}

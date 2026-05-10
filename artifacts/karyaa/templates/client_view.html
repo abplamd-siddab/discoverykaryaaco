@@ -83,13 +83,33 @@
       </div>
 
       <div class="card" style="margin-top:24px;">
-        <h3>Communication</h3>
+        <h3>Communication Structure &amp; Daily Flow</h3>
         <div class="kv"><div class="k">Method</div><div class="v">{{ client['comm_method'] or '—' }}</div></div>
         <div class="kv"><div class="k">Frequency</div><div class="v">{{ client['update_frequency'] or '—' }}</div></div>
         <div class="kv"><div class="k">Format</div><div class="v">{{ client['update_format'] or '—' }}</div></div>
         <div class="kv"><div class="k">Working hours</div><div class="v">{{ client['working_hours'] or '—' }}</div></div>
         <div class="kv"><div class="k">Response time</div><div class="v">{{ client['response_time'] or '—' }}</div></div>
         <div class="kv"><div class="k">Languages</div><div class="v">{% for l in parse_json_field(client['languages']) %}<span class="tag-chip">{{ l }}</span>{% else %}—{% endfor %}</div></div>
+
+        <div class="view-subsection">WhatsApp Group Setup</div>
+        <div class="kv"><div class="k">Group name</div><div class="v">{{ client['wa_group_name'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Client members</div><div class="v">{{ client['wa_group_members'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Supervisor in group</div><div class="v"><span class="badge-yes">{{ client['wa_supervisor_in_group'] or 'Yes' }}</span></div></div>
+        <div class="kv"><div class="k">Candidate in group</div><div class="v"><span class="badge-yes">{{ client['wa_candidate_in_group'] or 'Yes' }}</span></div></div>
+
+        <div class="view-subsection">Daily Task Flow</div>
+        <div class="kv"><div class="k">Task delivery</div><div class="v">{{ client['task_delivery_method'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Task send time</div><div class="v">{{ client['task_time'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Task confirmation</div><div class="v">{{ client['task_confirmation'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Work delivery</div><div class="v">{{ client['work_delivery'] or '—' }}</div></div>
+
+        <div class="view-subsection">Daily Reporting</div>
+        <div class="kv"><div class="k">EOD summary</div><div class="v">{{ client['daily_summary'] or 'Yes' }}</div></div>
+        <div class="kv"><div class="k">Summary format</div><div class="v">{{ client['daily_summary_format'] or '—' }}</div></div>
+        <div class="kv"><div class="k">Summary time</div><div class="v">{{ client['daily_summary_time'] or '—' }}</div></div>
+
+        <div class="view-subsection">Direct Communication</div>
+        <div class="kv"><div class="k">Direct WA calls</div><div class="v">{{ client['direct_call'] or '—' }}</div></div>
       </div>
 
       <div class="card" style="margin-top:24px;">

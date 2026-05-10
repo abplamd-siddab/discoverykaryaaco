@@ -147,6 +147,27 @@ def init_db():
     """)
     con.commit()
 
+    # Safe migration — add new Section E columns if they don't exist yet
+    existing_cols = {row[1] for row in con.execute("PRAGMA table_info(clients)").fetchall()}
+    new_cols = {
+        "wa_group_name":         "TEXT",
+        "wa_group_members":      "TEXT",
+        "wa_supervisor_in_group":"TEXT DEFAULT 'Yes'",
+        "wa_candidate_in_group": "TEXT DEFAULT 'Yes'",
+        "task_delivery_method":  "TEXT",
+        "task_time":             "TEXT",
+        "task_confirmation":     "TEXT",
+        "work_delivery":         "TEXT",
+        "daily_summary":         "TEXT DEFAULT 'Yes'",
+        "daily_summary_format":  "TEXT",
+        "daily_summary_time":    "TEXT",
+        "direct_call":           "TEXT",
+    }
+    for col, coltype in new_cols.items():
+        if col not in existing_cols:
+            con.execute(f"ALTER TABLE clients ADD COLUMN {col} {coltype}")
+    con.commit()
+
     # Seed sample data on first run
     cur.execute("SELECT COUNT(*) AS n FROM clients")
     if cur.fetchone()["n"] == 0:
@@ -201,6 +222,33 @@ RESPONSE_TIMES = ["Within 1 hour", "Within 4 hours", "Same day", "Next business 
 LANGUAGES = ["English", "Hindi", "Gujarati", "Other"]
 ACCOUNT_MANAGERS = ["Umang", "Kaushal", "Other"]
 STATUSES = ["Discovery Pending", "Brief Signed", "Staff Assigned", "Active", "On Hold"]
+
+TASK_DELIVERY_METHODS = [
+    "WhatsApp message in group",
+    "Shared Google Sheet",
+    "Email",
+    "Morning voice note",
+    "Weekly task list",
+    "Other",
+]
+TASK_CONFIRMATION_OPTS = [
+    "Reply in WhatsApp group",
+    "Email confirmation",
+    "Update shared sheet",
+]
+WORK_DELIVERY_OPTS = [
+    "WhatsApp",
+    "Email",
+    "Google Drive folder",
+    "Shared sheet update",
+    "Other",
+]
+DAILY_SUMMARY_FORMATS = [
+    "WhatsApp bullet points",
+    "Email",
+    "Google Sheet row update",
+]
+DIRECT_CALL_OPTS = ["Yes", "Only for urgent matters", "No"]
 
 TASK_GROUPS = {
     "Data & Catalogue": [
@@ -315,6 +363,19 @@ def parse_form_to_client(form):
         "working_hours": form.get("working_hours", "").strip(),
         "response_time": form.get("response_time", ""),
         "languages": get_list("languages"),
+        # Section E expanded fields
+        "wa_group_name": form.get("wa_group_name", "").strip(),
+        "wa_group_members": form.get("wa_group_members", "").strip(),
+        "wa_supervisor_in_group": "Yes",
+        "wa_candidate_in_group": "Yes",
+        "task_delivery_method": form.get("task_delivery_method", ""),
+        "task_time": form.get("task_time", "").strip(),
+        "task_confirmation": form.get("task_confirmation", ""),
+        "work_delivery": form.get("work_delivery", ""),
+        "daily_summary": form.get("daily_summary", "Yes"),
+        "daily_summary_format": form.get("daily_summary_format", ""),
+        "daily_summary_time": form.get("daily_summary_time", "").strip(),
+        "direct_call": form.get("direct_call", ""),
         "success_3mo": form.get("success_3mo", "").strip(),
         "renew_factor": form.get("renew_factor", "").strip(),
         "concerns": form.get("concerns", "").strip(),
@@ -367,6 +428,11 @@ def inject_globals():
         "REFERRAL_SOURCES": REFERRAL_SOURCES,
         "PLANS": PLANS,
         "PAYMENT_STATUSES": PAYMENT_STATUSES,
+        "TASK_DELIVERY_METHODS": TASK_DELIVERY_METHODS,
+        "TASK_CONFIRMATION_OPTS": TASK_CONFIRMATION_OPTS,
+        "WORK_DELIVERY_OPTS": WORK_DELIVERY_OPTS,
+        "DAILY_SUMMARY_FORMATS": DAILY_SUMMARY_FORMATS,
+        "DIRECT_CALL_OPTS": DIRECT_CALL_OPTS,
         "BUSINESS_TYPES": BUSINESS_TYPES,
         "REVENUE_RANGES": REVENUE_RANGES,
         "SOFTWARE_OPTIONS": SOFTWARE_OPTIONS,
