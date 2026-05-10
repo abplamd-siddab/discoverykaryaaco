@@ -5,30 +5,15 @@ import sqlite3
 from datetime import datetime, date
 from functools import wraps
 from flask import (
-    Flask, request, redirect, url_for, render_template, session,
-    flash, jsonify, send_file, abort, g
+    Flask, request, redirect, url_for, render_template, render_template_string,
+    session, flash, jsonify, send_file, abort, g
 )
-from reportlab.lib.pagesizes import LETTER
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
-)
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from weasyprint import HTML as WeasyprintHTML
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "karyaa.db")
 PASSWORD = "karyaa2024"
 
-NAVY = colors.HexColor("#0D1B2A")
-NAVY_LIGHT = colors.HexColor("#112236")
-GOLD = colors.HexColor("#C8962A")
-TEAL = colors.HexColor("#1A7A7A")
-WHITE = colors.white
-GREY = colors.HexColor("#B0BEC5")
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 _secret = os.environ.get("SESSION_SECRET")
@@ -636,240 +621,28 @@ def client_brief_pdf(client_id):
     )
 
 def generate_brief_pdf(client):
-    buf = io.BytesIO()
-
-    PAGE_W, PAGE_H = LETTER
-    L_MARGIN = 0.7 * inch
-    R_MARGIN = 0.7 * inch
-    CONTENT_W = PAGE_W - L_MARGIN - R_MARGIN
-
-    HEADER_H = 108          # height of the full-bleed navy header band
-    HEADER_GOLD_LINE = 1.5  # thickness of gold rule below header
-    TOP_MARGIN = HEADER_H + 22
-    BOT_MARGIN = 0.75 * inch
-
-    GREY_BAND = colors.HexColor("#F5F5F5")
-    NAVY_DARK = colors.HexColor("#0D1B2A")
-    DIM = colors.HexColor("#555555")
-
-    # ---- canvas callbacks ----
-
-    def _draw_header_footer(canvas, doc):
-        canvas.saveState()
-
-        # Full-bleed navy header rectangle
-        canvas.setFillColor(NAVY_DARK)
-        canvas.rect(0, PAGE_H - HEADER_H, PAGE_W, HEADER_H, fill=1, stroke=0)
-
-        # "karyaa" in white — large serif
-        canvas.setFillColor(WHITE)
-        canvas.setFont("Times-Bold", 44)
-        canvas.drawString(L_MARGIN, PAGE_H - 62, "karyaa")
-
-        # "YOUR TEAM IN INDIA" in gold, spaced caps
-        canvas.setFillColor(GOLD)
-        canvas.setFont("Helvetica", 9)
-        canvas.drawString(L_MARGIN + 2, PAGE_H - 82, "Y O U R   T E A M   I N   I N D I A")
-
-        # Thin gold rule at the very bottom edge of the header
-        canvas.setStrokeColor(GOLD)
-        canvas.setLineWidth(HEADER_GOLD_LINE)
-        canvas.line(0, PAGE_H - HEADER_H, PAGE_W, PAGE_H - HEADER_H)
-
-        # Footer gold rule
-        canvas.setStrokeColor(GOLD)
-        canvas.setLineWidth(0.6)
-        canvas.line(L_MARGIN, BOT_MARGIN - 4, PAGE_W - R_MARGIN, BOT_MARGIN - 4)
-
-        # Footer text
-        canvas.setFillColor(DIM)
-        canvas.setFont("Helvetica", 7.5)
-        canvas.drawCentredString(
-            PAGE_W / 2,
-            BOT_MARGIN - 16,
-            "Authorised by Karyaa  ·  karyaa.co  ·  hello@karyaa.co",
-        )
-
-        # Page number
-        canvas.setFont("Helvetica", 7)
-        canvas.drawRightString(
-            PAGE_W - R_MARGIN,
-            BOT_MARGIN - 16,
-            f"Page {doc.page}",
-        )
-
-        canvas.restoreState()
-
-    doc = SimpleDocTemplate(
-        buf, pagesize=LETTER,
-        leftMargin=L_MARGIN, rightMargin=R_MARGIN,
-        topMargin=TOP_MARGIN, bottomMargin=BOT_MARGIN,
-        onFirstPage=_draw_header_footer,
-        onLaterPages=_draw_header_footer,
-    )
-
-    styles = getSampleStyleSheet()
-
-    h1_style = ParagraphStyle(
-        "DocTitle", parent=styles["Normal"],
-        fontName="Times-Bold", fontSize=18, leading=22,
-        textColor=NAVY_DARK, spaceBefore=0, spaceAfter=10,
-    )
-    h2_style = ParagraphStyle(
-        "SecHead", parent=styles["Normal"],
-        fontName="Helvetica-Bold", fontSize=10.5, leading=14,
-        textColor=NAVY_DARK, spaceBefore=0, spaceAfter=0,
-    )
-    body_style = ParagraphStyle(
-        "Body", parent=styles["Normal"],
-        fontName="Helvetica", fontSize=10, leading=14,
-        textColor=NAVY_DARK,
-    )
-    label_style = ParagraphStyle(
-        "Label", parent=body_style,
-        fontName="Helvetica-Bold", textColor=NAVY_DARK,
-    )
-    meta_label_style = ParagraphStyle(
-        "MetaLabel", parent=body_style,
-        fontName="Helvetica-Bold", fontSize=9,
-        textColor=colors.HexColor("#444444"),
-    )
-    sig_style = ParagraphStyle(
-        "Sig", parent=body_style, fontSize=10, leading=20,
-    )
-
-    def section_heading(title):
-        """Returns a grey-band section heading Table."""
-        head = Table(
-            [[Paragraph(title.upper(), h2_style)]],
-            colWidths=[CONTENT_W],
-        )
-        head.setStyle(TableStyle([
-            ("BACKGROUND",    (0, 0), (-1, -1), GREY_BAND),
-            ("LEFTPADDING",   (0, 0), (-1, -1), 8),
-            ("RIGHTPADDING",  (0, 0), (-1, -1), 8),
-            ("TOPPADDING",    (0, 0), (-1, -1), 7),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-            ("LINEABOVE",     (0, 0), (-1, 0),  0.6, GOLD),
-        ]))
-        return head
-
-    story = []
-
-    # ---- Document title block ----
-    story.append(Paragraph("Client Brief", h1_style))
-
-    meta = [
-        ["Date",             date.today().strftime("%B %d, %Y")],
-        ["Client Name",      client["full_name"] or "—"],
-        ["Business Name",    client["business_name"] or "—"],
-        ["Plan",             client["plan"] or "—"],
-        ["Contract Start",   client["contract_start_date"] or "—"],
-    ]
-    meta_table = Table(
-        [[Paragraph(k, meta_label_style), Paragraph(v, body_style)] for k, v in meta],
-        colWidths=[1.55 * inch, CONTENT_W - 1.55 * inch],
-    )
-    meta_table.setStyle(TableStyle([
-        ("VALIGN",        (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING",    (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-        ("LINEBELOW",     (0, -1), (-1, -1), 0.6, GOLD),
-    ]))
-    story.append(meta_table)
-    story.append(Spacer(1, 14))
-
-    # ---- Services Agreed ----
-    story.append(section_heading("Services Agreed"))
-    story.append(Spacer(1, 8))
     tasks = parse_json_field(client["tasks_selected"])
-    if tasks:
-        for task in tasks:
-            story.append(Paragraph(f"•\u2002{task}", body_style))
-    else:
-        story.append(Paragraph("No services agreed yet.", body_style))
-    if client["priority_task"]:
-        story.append(Spacer(1, 6))
-        story.append(Paragraph(f"<b>Priority Task:</b> {client['priority_task']}", body_style))
-    story.append(Spacer(1, 14))
+    languages_str = ", ".join(parse_json_field(client["languages"])) or "—"
+    today_str = date.today().strftime("%B %d, %Y")
 
-    # ---- Communication Protocol ----
-    story.append(section_heading("Communication Protocol"))
-    story.append(Spacer(1, 8))
-    comm_rows = [
-        ("Preferred method",      client["comm_method"]),
-        ("Update frequency",      client["update_frequency"]),
-        ("Update format",         client["update_format"]),
-        ("Working hours",         client["working_hours"]),
-        ("Expected response time",client["response_time"]),
-        ("Staff languages",       ", ".join(parse_json_field(client["languages"]))),
-    ]
-    comm_data = [
-        [Paragraph(k, label_style), Paragraph(v or "—", body_style)]
-        for k, v in comm_rows
-    ]
-    comm_table = Table(comm_data, colWidths=[1.9 * inch, CONTENT_W - 1.9 * inch])
-    comm_table.setStyle(TableStyle([
-        ("VALIGN",        (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING",    (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
-    story.append(comm_table)
-    story.append(Spacer(1, 14))
-
-    # ---- Success Goals ----
-    story.append(section_heading("Success Goals"))
-    story.append(Spacer(1, 8))
-    has_success = False
-    for label, field in [
-        ("Success after 3 months", client["success_3mo"]),
-        ("The one thing for renewal", client["renew_factor"]),
-        ("Client concerns", client["concerns"]),
-    ]:
-        if field:
-            story.append(Paragraph(f"<b>{label}:</b>", label_style))
-            story.append(Paragraph(field, body_style))
-            story.append(Spacer(1, 6))
-            has_success = True
-    if not has_success:
-        story.append(Paragraph("No success criteria captured.", body_style))
-    story.append(Spacer(1, 14))
-
-    # ---- Out of Scope ----
-    story.append(section_heading("What Is Out of Scope"))
-    story.append(Spacer(1, 8))
-    story.append(Paragraph(client["out_of_scope"] or "Nothing explicitly out of scope.", body_style))
-    story.append(Spacer(1, 28))
-
-    # ---- Signatures ----
-    story.append(HRFlowable(width="100%", thickness=0.6, color=GOLD, spaceBefore=0, spaceAfter=12))
-    sig_data = [
-        [
-            Paragraph("<b>Client Signature:</b>", label_style),
-            Paragraph("______________________________", body_style),
-            Paragraph("<b>Date:</b>", label_style),
-            Paragraph("_______________", body_style),
-        ],
-        [
-            Paragraph("<b>Karyaa Representative:</b>", label_style),
-            Paragraph("______________________________", body_style),
-            Paragraph("<b>Date:</b>", label_style),
-            Paragraph("_______________", body_style),
-        ],
-    ]
-    sig_table = Table(
-        sig_data,
-        colWidths=[1.6 * inch, 2.3 * inch, 0.55 * inch, 1.6 * inch],
+    # Render the HTML template inside the Flask app context
+    html_str = render_template(
+        "brief_pdf.html",
+        client=client,
+        today=today_str,
+        tasks=tasks,
+        languages_str=languages_str,
     )
-    sig_table.setStyle(TableStyle([
-        ("VALIGN",        (0, 0), (-1, -1), "BOTTOM"),
-        ("TOPPADDING",    (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
-    story.append(sig_table)
 
-    doc.build(story)
-    return buf.getvalue()
+    static_dir = os.path.join(BASE_DIR, "static")
+    base_url = f"file://{static_dir}/"
+
+    pdf_bytes = WeasyprintHTML(
+        string=html_str,
+        base_url=base_url,
+    ).write_pdf()
+
+    return pdf_bytes
 
 # ---------------------------------------------------------------- Staff
 

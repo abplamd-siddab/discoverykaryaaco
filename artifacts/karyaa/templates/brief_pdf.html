@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ── Page ── */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 10pt;
+  color: #111111;
+  background: #ffffff;
+  padding: 3.6cm 2.5cm 2.5cm 2.5cm; /* top padded for fixed header */
+}
+
+/* ── Repeating header (fixed = appears on every page in WeasyPrint) ── */
+.pdf-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #0D1B2A;
+  padding: 14px 28px 0 28px;
+  z-index: 100;
+}
+
+.pdf-header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 12px;
+}
+
+.pdf-header-left {}
+
+.pdf-header-wordmark {
+  font-family: 'Cormorant Garamond', 'Georgia', serif;
+  font-size: 28pt;
+  font-weight: 400;
+  color: #ffffff;
+  letter-spacing: 2px;
+  line-height: 1;
+  display: block;
+}
+
+.pdf-header-tagline {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 7pt;
+  font-weight: 500;
+  color: #C8962A;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 4px;
+  display: block;
+}
+
+.pdf-header-right {
+  text-align: right;
+  padding-bottom: 4px;
+}
+
+.pdf-header-label {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 8pt;
+  font-weight: 600;
+  color: #B0BEC5;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.pdf-header-rule {
+  height: 3px;
+  background: #C8962A;
+  margin: 0;
+}
+
+/* ── Client Details block ── */
+.client-block {
+  background: #F5F7FA;
+  border: 1px solid #e8e8e8;
+  border-left: 4px solid #C8962A;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  border-radius: 2px;
+}
+
+.client-block-title {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #C8962A;
+  margin-bottom: 12px;
+}
+
+.client-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 24px;
+}
+
+.client-meta-item {}
+
+.client-meta-label {
+  font-size: 7pt;
+  font-weight: 700;
+  color: #C8962A;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-variant: small-caps;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.client-meta-value {
+  font-size: 10pt;
+  font-weight: 600;
+  color: #0D1B2A;
+}
+
+/* ── Sections ── */
+.section {
+  margin-bottom: 20px;
+  border: 1px solid #e0e0e0;
+  border-bottom: 2px solid #C8962A;
+  border-radius: 2px;
+  overflow: hidden;
+  page-break-inside: avoid;
+}
+
+.section-heading {
+  background: #0D1B2A;
+  color: #ffffff;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 8px 12px;
+}
+
+.section-body {
+  background: #ffffff;
+}
+
+/* Two-column row layout */
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  padding: 6px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row:nth-child(even) {
+  background: #F9F9F9;
+}
+
+.detail-row:nth-child(odd) {
+  background: #ffffff;
+}
+
+.detail-label {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #444444;
+  width: 38%;
+  flex-shrink: 0;
+  padding-right: 12px;
+}
+
+.detail-value {
+  font-size: 9.5pt;
+  color: #111111;
+  flex: 1;
+}
+
+/* Services bullet list */
+.services-list {
+  padding: 10px 12px 10px 20px;
+}
+
+.services-list li {
+  font-size: 9.5pt;
+  color: #111111;
+  margin-bottom: 5px;
+  padding-left: 4px;
+}
+
+.services-list li::marker {
+  color: #C8962A;
+  font-size: 11pt;
+}
+
+.priority-tag {
+  display: inline-block;
+  background: rgba(200,150,42,0.12);
+  color: #8a6218;
+  border: 1px solid rgba(200,150,42,0.4);
+  border-radius: 3px;
+  font-size: 8pt;
+  font-weight: 700;
+  padding: 2px 8px;
+  margin: 4px 12px 10px;
+  letter-spacing: 0.5px;
+}
+
+.empty-value {
+  color: #aaaaaa;
+  font-style: italic;
+}
+
+/* Sub-group headings inside sections */
+.sub-heading {
+  font-size: 8pt;
+  font-weight: 700;
+  color: #C8962A;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 8px 12px 4px;
+  border-top: 1px solid #e8e8e8;
+  background: #fafafa;
+}
+
+.sub-heading:first-child {
+  border-top: none;
+}
+
+/* Signature block */
+.signature-section {
+  margin-top: 24px;
+  border: 1px solid #e0e0e0;
+  border-top: 3px solid #0D1B2A;
+  border-radius: 2px;
+  padding: 16px 20px;
+  page-break-inside: avoid;
+}
+
+.sig-heading {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #0D1B2A;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 32px;
+}
+
+.sig-field label {
+  display: block;
+  font-size: 8pt;
+  font-weight: 700;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 24px; /* space for handwriting */
+}
+
+.sig-line {
+  border-bottom: 1px solid #aaaaaa;
+  margin-bottom: 4px;
+}
+
+/* Footer */
+.pdf-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #C8962A;
+  padding: 7px 28px;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pdf-footer-text {
+  font-size: 7pt;
+  color: #888888;
+  letter-spacing: 0.5px;
+}
+
+/* Adjust body bottom for footer */
+body {
+  padding-bottom: 2cm;
+}
+</style>
+</head>
+<body>
+
+<!-- ── Repeating header ── -->
+<div class="pdf-header">
+  <div class="pdf-header-inner">
+    <div class="pdf-header-left">
+      <span class="pdf-header-wordmark">karyaa</span>
+      <span class="pdf-header-tagline">Your Team in India</span>
+    </div>
+    <div class="pdf-header-right">
+      <span class="pdf-header-label">Client Brief</span>
+    </div>
+  </div>
+  <div class="pdf-header-rule"></div>
+</div>
+
+<!-- ── Footer ── -->
+<div class="pdf-footer">
+  <span class="pdf-footer-text">Authorised by Karyaa · karyaa.co · hello@karyaa.co · A division of Siddab Ventures Pvt Ltd</span>
+  <span class="pdf-footer-text">Confidential</span>
+</div>
+
+<!-- ── Client Details block ── -->
+<div class="client-block">
+  <div class="client-block-title">Client Brief</div>
+  <div class="client-meta-grid">
+    <div class="client-meta-item">
+      <span class="client-meta-label">Date</span>
+      <span class="client-meta-value">{{ today }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Client Name</span>
+      <span class="client-meta-value">{{ client['full_name'] or '—' }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Business</span>
+      <span class="client-meta-value">{{ client['business_name'] or '—' }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Plan</span>
+      <span class="client-meta-value">{{ client['plan'] or '—' }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Contract Start</span>
+      <span class="client-meta-value">{{ client['contract_start_date'] or '—' }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Status</span>
+      <span class="client-meta-value">{{ client['status'] or '—' }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Services Agreed ── -->
+<div class="section">
+  <div class="section-heading">Services Agreed</div>
+  <div class="section-body">
+    {% if tasks %}
+    <ul class="services-list">
+      {% for task in tasks %}
+      <li>{{ task }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="detail-row"><span class="empty-value">No services agreed yet.</span></div>
+    {% endif %}
+    {% if client['priority_task'] %}
+    <div class="priority-tag">⭐ Priority: {{ client['priority_task'] }}</div>
+    {% endif %}
+    {% if client['out_of_scope'] %}
+    <div class="detail-row">
+      <span class="detail-label">Out of Scope</span>
+      <span class="detail-value">{{ client['out_of_scope'] }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Communication Structure ── -->
+<div class="section">
+  <div class="section-heading">Communication Structure &amp; Daily Flow</div>
+  <div class="section-body">
+
+    <div class="sub-heading">General Communication</div>
+    {% for label, val in [
+      ('Preferred Method', client['comm_method']),
+      ('Update Frequency', client['update_frequency']),
+      ('Update Format', client['update_format']),
+      ('Client Working Hours', client['working_hours']),
+      ('Response Time from Staff', client['response_time']),
+      ('Staff Languages', languages_str),
+    ] %}
+    <div class="detail-row">
+      <span class="detail-label">{{ label }}</span>
+      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
+    </div>
+    {% endfor %}
+
+    {% if client['wa_group_name'] or client['wa_group_members'] %}
+    <div class="sub-heading">WhatsApp Group</div>
+    {% for label, val in [
+      ('Group Name', client['wa_group_name']),
+      ('Client Members', client['wa_group_members']),
+      ('Karyaa Supervisor in Group', client['wa_supervisor_in_group'] or 'Yes'),
+      ('Candidate in Group', client['wa_candidate_in_group'] or 'Yes'),
+    ] %}
+    <div class="detail-row">
+      <span class="detail-label">{{ label }}</span>
+      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="sub-heading">Daily Task Flow</div>
+    {% for label, val in [
+      ('How Tasks Are Given', client['task_delivery_method']),
+      ('Task Send Time', client['task_time']),
+      ('Task Confirmation Method', client['task_confirmation']),
+      ('Work Delivery Method', client['work_delivery']),
+    ] %}
+    <div class="detail-row">
+      <span class="detail-label">{{ label }}</span>
+      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
+    </div>
+    {% endfor %}
+
+    <div class="sub-heading">Daily Reporting</div>
+    {% for label, val in [
+      ('End-of-Day Summary', client['daily_summary'] or 'Yes'),
+      ('Summary Format', client['daily_summary_format']),
+      ('Summary Time', client['daily_summary_time']),
+      ('Direct WhatsApp Calls', client['direct_call']),
+    ] %}
+    <div class="detail-row">
+      <span class="detail-label">{{ label }}</span>
+      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<!-- ── Success & Goals ── -->
+<div class="section">
+  <div class="section-heading">Success &amp; Goals</div>
+  <div class="section-body">
+    {% for label, val in [
+      ('Success after 3 months', client['success_3mo']),
+      ('The one thing for renewal', client['renew_factor']),
+      ('Client concerns', client['concerns']),
+    ] %}
+    <div class="detail-row">
+      <span class="detail-label">{{ label }}</span>
+      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ── Out of Scope ── -->
+{% if client['out_of_scope'] %}
+<div class="section">
+  <div class="section-heading">What Is Out of Scope</div>
+  <div class="section-body">
+    <div class="detail-row">
+      <span class="detail-value">{{ client['out_of_scope'] }}</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Signature Block ── -->
+<div class="signature-section">
+  <div class="sig-heading">Authorisation &amp; Agreement</div>
+  <div class="sig-grid">
+    <div class="sig-field">
+      <label>Client Signature</label>
+      <div class="sig-line"></div>
+    </div>
+    <div class="sig-field">
+      <label>Date</label>
+      <div class="sig-line"></div>
+    </div>
+    <div class="sig-field">
+      <label>Karyaa Representative</label>
+      <div class="sig-line"></div>
+    </div>
+    <div class="sig-field">
+      <label>Date</label>
+      <div class="sig-line"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
