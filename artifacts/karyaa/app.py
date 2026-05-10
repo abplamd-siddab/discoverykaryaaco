@@ -620,19 +620,119 @@ def client_brief_pdf(client_id):
         download_name=filename,
     )
 
-def generate_brief_pdf(client):
-    tasks = parse_json_field(client["tasks_selected"])
-    languages_str = ", ".join(parse_json_field(client["languages"])) or "—"
-    today_str = date.today().strftime("%B %d, %Y")
+TBC = "To be confirmed"
 
-    # Render the HTML template inside the Flask app context
-    html_str = render_template(
-        "brief_pdf.html",
-        client=client,
-        today=today_str,
-        tasks=tasks,
-        languages_str=languages_str,
-    )
+def _tbc(v):
+    if v is None:
+        return TBC
+    s = str(v).strip()
+    return s if s else TBC
+
+def _list_or_tbc(json_field):
+    items = parse_json_field(json_field)
+    items = [i for i in items if i and str(i).strip()]
+    return ", ".join(items) if items else TBC
+
+def _split_plan(plan):
+    """'Growth $400/month' -> ('Growth', '$400'). 'Enterprise' -> ('Enterprise', 'custom pricing')."""
+    if not plan or not plan.strip():
+        return (TBC, TBC)
+    if "$" in plan:
+        name, rest = plan.split("$", 1)
+        price = "$" + rest.split("/")[0].strip()
+        return (name.strip() or TBC, price)
+    return (plan.strip(), "custom pricing")
+
+def _group_selected_tasks(selected):
+    """Return [(category, [task,...]), ...] preserving TASK_GROUPS order."""
+    selected_set = {t for t in selected if t}
+    grouped = []
+    for cat, tasks in TASK_GROUPS.items():
+        matches = [t for t in tasks if t in selected_set]
+        if matches:
+            grouped.append((cat, matches))
+    catalogued = {t for tasks in TASK_GROUPS.values() for t in tasks}
+    extras = [t for t in selected if t and t not in catalogued]
+    if extras:
+        grouped.append(("Additional Services", extras))
+    return grouped
+
+def _format_date(iso_str):
+    if not iso_str:
+        return TBC
+    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(iso_str, fmt).strftime("%B %d, %Y")
+        except (ValueError, TypeError):
+            continue
+    return iso_str
+
+def _build_brief_context(client):
+    selected_tasks = parse_json_field(client["tasks_selected"])
+    plan_name, plan_price = _split_plan(client["plan"])
+
+    # Pain points: collect non-empty
+    pains = [p for p in (client["pain_point_1"], client["pain_point_2"], client["pain_point_3"]) if p and p.strip()]
+
+    return {
+        "client": client,
+        "today": date.today().strftime("%B %d, %Y"),
+        "discovery_date_fmt": _format_date(client["discovery_date"]),
+        "contract_start_fmt": _format_date(client["contract_start_date"]),
+        # Section A / details
+        "full_name":        _tbc(client["full_name"]),
+        "business_name":    _tbc(client["business_name"]),
+        # Section B
+        "business_types_str": _list_or_tbc(client["business_types"]),
+        "country":          _tbc(client["country"]),
+        "countries_sold":   _tbc(client["countries_sold"]),
+        "employee_count":   _tbc(client["employee_count"]),
+        "software_str":     _list_or_tbc(client["software_used"]),
+        # Section C
+        "pains":            pains,
+        "admin_hours":      _tbc(client["admin_hours"]),
+        "time_freed_use":   _tbc(client["time_freed_use"]),
+        # Section D
+        "grouped_tasks":    _group_selected_tasks(selected_tasks),
+        "has_tasks":        bool(selected_tasks),
+        "priority_task":    _tbc(client["priority_task"]),
+        "out_of_scope":     (client["out_of_scope"] or "").strip(),
+        # Section "plan"
+        "plan_name":        plan_name,
+        "plan_price":       plan_price,
+        "payment_status":   _tbc(client["payment_status"]),
+        # Section A — extended contact details
+        "email":            _tbc(client["email"]),
+        "whatsapp":         _tbc(client["whatsapp"]),
+        "timezone":         _tbc(client["timezone"]),
+        "referral_source":  _tbc(client["referral_source"]),
+        # Section E (communication) — full coverage
+        "comm_method":      _tbc(client["comm_method"]),
+        "task_delivery_method": _tbc(client["task_delivery_method"]),
+        "task_time":        _tbc(client["task_time"]),
+        "task_confirmation": _tbc(client["task_confirmation"]),
+        "work_delivery":    _tbc(client["work_delivery"]),
+        "daily_summary":    _tbc(client["daily_summary"]),
+        "daily_summary_format": _tbc(client["daily_summary_format"]),
+        "daily_summary_time": _tbc(client["daily_summary_time"]),
+        "wa_group_name":    _tbc(client["wa_group_name"]),
+        "wa_group_members": _tbc(client["wa_group_members"]),
+        "wa_supervisor_in_group": _tbc(client["wa_supervisor_in_group"]),
+        "wa_candidate_in_group":  _tbc(client["wa_candidate_in_group"]),
+        "update_frequency": _tbc(client["update_frequency"]),
+        "update_format":    _tbc(client["update_format"]),
+        "working_hours":    _tbc(client["working_hours"]),
+        "response_time":    _tbc(client["response_time"]),
+        "direct_call":      _tbc(client["direct_call"]),
+        "languages_str":    _list_or_tbc(client["languages"]),
+        # Section F
+        "success_3mo":      (client["success_3mo"] or "").strip() or TBC,
+        "renew_factor":     (client["renew_factor"] or "").strip() or TBC,
+    }
+
+def generate_brief_pdf(client):
+    ctx = _build_brief_context(client)
+    html_str = render_template("brief_pdf.html", **ctx)
 
     static_dir = os.path.join(BASE_DIR, "static")
     base_url = f"file://{static_dir}/"

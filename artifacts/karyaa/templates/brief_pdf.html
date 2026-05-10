@@ -5,10 +5,10 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* ── Page ── */
+/* Reserve top/bottom space on every page for fixed header & footer */
 @page {
   size: A4;
-  margin: 0;
+  margin: 3.4cm 2.2cm 2cm 2.2cm;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,238 +16,236 @@
 body {
   font-family: 'Inter', Arial, sans-serif;
   font-size: 10pt;
-  color: #111111;
+  line-height: 1.55;
+  color: #1a1a1a;
   background: #ffffff;
-  padding: 3.6cm 2.5cm 2.5cm 2.5cm; /* top padded for fixed header */
 }
 
-/* ── Repeating header (fixed = appears on every page in WeasyPrint) ── */
+/* ── Repeating header ── */
 .pdf-header {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 0; left: 0; right: 0;
   background: #0D1B2A;
   padding: 14px 28px 0 28px;
-  z-index: 100;
 }
-
 .pdf-header-inner {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   padding-bottom: 12px;
 }
-
-.pdf-header-left {}
-
 .pdf-header-wordmark {
   font-family: 'Cormorant Garamond', 'Georgia', serif;
-  font-size: 28pt;
-  font-weight: 400;
-  color: #ffffff;
-  letter-spacing: 2px;
-  line-height: 1;
-  display: block;
+  font-size: 28pt; font-weight: 400;
+  color: #ffffff; letter-spacing: 2px;
+  line-height: 1; display: block;
 }
-
 .pdf-header-tagline {
-  font-family: 'Inter', Arial, sans-serif;
-  font-size: 7pt;
-  font-weight: 500;
-  color: #C8962A;
-  letter-spacing: 3px;
+  font-size: 7pt; font-weight: 500;
+  color: #C8962A; letter-spacing: 3px;
   text-transform: uppercase;
-  margin-top: 4px;
-  display: block;
+  margin-top: 4px; display: block;
 }
-
-.pdf-header-right {
-  text-align: right;
-  padding-bottom: 4px;
-}
-
+.pdf-header-right { text-align: right; padding-bottom: 4px; }
 .pdf-header-label {
-  font-family: 'Inter', Arial, sans-serif;
-  font-size: 8pt;
-  font-weight: 600;
-  color: #B0BEC5;
-  letter-spacing: 2.5px;
+  font-size: 8pt; font-weight: 600;
+  color: #B0BEC5; letter-spacing: 2.5px;
   text-transform: uppercase;
 }
+.pdf-header-rule { height: 3px; background: #C8962A; }
 
-.pdf-header-rule {
-  height: 3px;
-  background: #C8962A;
-  margin: 0;
+/* ── Footer ── */
+.pdf-footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  border-top: 1px solid #C8962A;
+  padding: 7px 28px;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pdf-footer-text {
+  font-size: 7pt;
+  color: #888888;
+  letter-spacing: 0.5px;
 }
 
-/* ── Client Details block ── */
+/* ── Client meta block ── */
 .client-block {
   background: #F5F7FA;
   border: 1px solid #e8e8e8;
   border-left: 4px solid #C8962A;
-  padding: 16px 20px;
-  margin-bottom: 22px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
   border-radius: 2px;
 }
-
 .client-block-title {
-  font-family: 'Inter', Arial, sans-serif;
-  font-size: 8pt;
-  font-weight: 700;
+  font-size: 8pt; font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: #C8962A;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
-
 .client-meta-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px 24px;
+  gap: 8px 24px;
 }
-
-.client-meta-item {}
-
 .client-meta-label {
-  font-size: 7pt;
-  font-weight: 700;
+  font-size: 7pt; font-weight: 700;
   color: #C8962A;
   text-transform: uppercase;
   letter-spacing: 1px;
-  font-variant: small-caps;
   display: block;
   margin-bottom: 2px;
 }
-
 .client-meta-value {
-  font-size: 10pt;
-  font-weight: 600;
+  font-size: 9.5pt; font-weight: 600;
   color: #0D1B2A;
 }
 
 /* ── Sections ── */
 .section {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   border: 1px solid #e0e0e0;
   border-bottom: 2px solid #C8962A;
   border-radius: 2px;
   overflow: hidden;
-  page-break-inside: avoid;
 }
-
 .section-heading {
   background: #0D1B2A;
   color: #ffffff;
-  font-family: 'Inter', Arial, sans-serif;
   font-size: 8.5pt;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
-  padding: 8px 12px;
+  padding: 8px 14px;
 }
-
 .section-body {
   background: #ffffff;
+  padding: 14px 16px;
+}
+.section-body p {
+  margin-bottom: 9px;
+  text-align: justify;
+}
+.section-body p:last-child { margin-bottom: 0; }
+
+/* Intro paragraph (no boxed section) */
+.intro-para {
+  margin-bottom: 22px;
+  padding: 0 4px;
+  text-align: justify;
+  font-size: 10pt;
+  line-height: 1.6;
 }
 
-/* Two-column row layout */
-.detail-row {
-  display: flex;
-  align-items: baseline;
-  padding: 6px 12px;
-  border-bottom: 1px solid #f0f0f0;
+/* Sub-group heading inside services */
+.task-group {
+  margin-top: 8px;
 }
+.task-group:first-child { margin-top: 4px; }
 
-.detail-row:last-child {
-  border-bottom: none;
-}
-
-.detail-row:nth-child(even) {
-  background: #F9F9F9;
-}
-
-.detail-row:nth-child(odd) {
-  background: #ffffff;
-}
-
-.detail-label {
-  font-size: 8.5pt;
+.task-group-title {
+  font-size: 8pt;
   font-weight: 700;
-  color: #444444;
-  width: 38%;
-  flex-shrink: 0;
-  padding-right: 12px;
+  color: #0D1B2A;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
 }
-
-.detail-value {
+.task-list {
+  list-style: none;
+  padding-left: 8px;
+  margin-bottom: 4px;
+}
+.task-list li {
   font-size: 9.5pt;
-  color: #111111;
-  flex: 1;
+  padding-left: 14px;
+  position: relative;
+  margin-bottom: 3px;
+  line-height: 1.45;
 }
-
-/* Services bullet list */
-.services-list {
-  padding: 10px 12px 10px 20px;
-}
-
-.services-list li {
-  font-size: 9.5pt;
-  color: #111111;
-  margin-bottom: 5px;
-  padding-left: 4px;
-}
-
-.services-list li::marker {
+.task-list li::before {
+  content: "▪";
   color: #C8962A;
   font-size: 11pt;
+  position: absolute;
+  left: 0;
+  top: -1px;
 }
 
-.priority-tag {
-  display: inline-block;
-  background: rgba(200,150,42,0.12);
-  color: #8a6218;
-  border: 1px solid rgba(200,150,42,0.4);
-  border-radius: 3px;
-  font-size: 8pt;
-  font-weight: 700;
-  padding: 2px 8px;
-  margin: 4px 12px 10px;
-  letter-spacing: 0.5px;
+.priority-line {
+  margin-top: 12px;
+  font-size: 9.5pt;
+  padding-top: 8px;
+  border-top: 1px dashed #e0d0a8;
+}
+.out-of-scope-line {
+  margin-top: 8px;
+  font-size: 9.5pt;
 }
 
-.empty-value {
-  color: #aaaaaa;
+/* Quote box for success goals */
+.quote-box {
+  background: #f4f5f7;
+  border-left: 3px solid #C8962A;
+  padding: 10px 14px;
+  margin: 8px 0 12px;
   font-style: italic;
+  font-size: 9.5pt;
+  color: #2a2a2a;
+  line-height: 1.5;
 }
 
-/* Sub-group headings inside sections */
-.sub-heading {
-  font-size: 8pt;
-  font-weight: 700;
+/* Gold italic closing line */
+.gold-italic {
+  margin-top: 10px;
+  text-align: center;
+  font-style: italic;
+  color: #8a6218;
+  font-size: 10pt;
+  font-weight: 500;
+}
+
+/* Commitment list */
+.commit-list {
+  list-style: none;
+  padding-left: 4px;
+  margin: 8px 0;
+}
+.commit-list li {
+  font-size: 9.5pt;
+  padding-left: 16px;
+  position: relative;
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+.commit-list li::before {
+  content: "▪";
   color: #C8962A;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  padding: 8px 12px 4px;
-  border-top: 1px solid #e8e8e8;
-  background: #fafafa;
-}
-
-.sub-heading:first-child {
-  border-top: none;
+  font-size: 11pt;
+  position: absolute;
+  left: 0;
+  top: -1px;
 }
 
 /* Signature block */
 .signature-section {
-  margin-top: 24px;
-  border: 1px solid #e0e0e0;
-  border-top: 3px solid #0D1B2A;
+  margin-top: 22px;
+  border: 1px solid #C8962A;
+  border-top: 3px solid #C8962A;
   border-radius: 2px;
   padding: 16px 20px;
   page-break-inside: avoid;
 }
-
+.sig-preface {
+  font-size: 9.5pt;
+  margin-bottom: 14px;
+  text-align: justify;
+  color: #1a1a1a;
+}
 .sig-heading {
   font-size: 8.5pt;
   font-weight: 700;
@@ -256,13 +254,11 @@ body {
   letter-spacing: 1.5px;
   margin-bottom: 14px;
 }
-
 .sig-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px 32px;
+  gap: 18px 32px;
 }
-
 .sig-field label {
   display: block;
   font-size: 8pt;
@@ -270,37 +266,11 @@ body {
   color: #666666;
   text-transform: uppercase;
   letter-spacing: 1px;
-  margin-bottom: 24px; /* space for handwriting */
+  margin-bottom: 28px;
 }
-
 .sig-line {
-  border-bottom: 1px solid #aaaaaa;
+  border-bottom: 1px solid #999999;
   margin-bottom: 4px;
-}
-
-/* Footer */
-.pdf-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  border-top: 1px solid #C8962A;
-  padding: 7px 28px;
-  background: #ffffff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pdf-footer-text {
-  font-size: 7pt;
-  color: #888888;
-  letter-spacing: 0.5px;
-}
-
-/* Adjust body bottom for footer */
-body {
-  padding-bottom: 2cm;
 }
 </style>
 </head>
@@ -326,157 +296,267 @@ body {
   <span class="pdf-footer-text">Confidential</span>
 </div>
 
-<!-- ── Client Details block ── -->
+<!-- ── Client meta block ── -->
 <div class="client-block">
-  <div class="client-block-title">Client Brief</div>
+  <div class="client-block-title">Client Details</div>
   <div class="client-meta-grid">
     <div class="client-meta-item">
       <span class="client-meta-label">Date</span>
       <span class="client-meta-value">{{ today }}</span>
     </div>
     <div class="client-meta-item">
-      <span class="client-meta-label">Client Name</span>
-      <span class="client-meta-value">{{ client['full_name'] or '—' }}</span>
+      <span class="client-meta-label">Client</span>
+      <span class="client-meta-value">{{ full_name }}</span>
     </div>
     <div class="client-meta-item">
       <span class="client-meta-label">Business</span>
-      <span class="client-meta-value">{{ client['business_name'] or '—' }}</span>
+      <span class="client-meta-value">{{ business_name }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Email</span>
+      <span class="client-meta-value">{{ email }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">WhatsApp</span>
+      <span class="client-meta-value">{{ whatsapp }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Country</span>
+      <span class="client-meta-value">{{ country }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Timezone</span>
+      <span class="client-meta-value">{{ timezone }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Referral Source</span>
+      <span class="client-meta-value">{{ referral_source }}</span>
     </div>
     <div class="client-meta-item">
       <span class="client-meta-label">Plan</span>
-      <span class="client-meta-value">{{ client['plan'] or '—' }}</span>
+      <span class="client-meta-value">{{ plan_name }}</span>
     </div>
     <div class="client-meta-item">
       <span class="client-meta-label">Contract Start</span>
-      <span class="client-meta-value">{{ client['contract_start_date'] or '—' }}</span>
+      <span class="client-meta-value">{{ contract_start_fmt }}</span>
     </div>
     <div class="client-meta-item">
-      <span class="client-meta-label">Status</span>
-      <span class="client-meta-value">{{ client['status'] or '—' }}</span>
+      <span class="client-meta-label">Discovery Call</span>
+      <span class="client-meta-value">{{ discovery_date_fmt }}</span>
+    </div>
+    <div class="client-meta-item">
+      <span class="client-meta-label">Payment Status</span>
+      <span class="client-meta-value">{{ payment_status }}</span>
     </div>
   </div>
 </div>
 
-<!-- ── Services Agreed ── -->
+<!-- ── Section 1: Introduction (no boxed section) ── -->
+<p class="intro-para">
+  This Client Brief confirms the service agreement between
+  <strong>{{ full_name }}</strong> of <strong>{{ business_name }}</strong> and Karyaa,
+  a managed remote staffing service operated by Siddab Ventures Pvt Ltd, India.
+  This document outlines the scope of services, communication protocols,
+  and mutual expectations agreed during the discovery call on
+  <strong>{{ discovery_date_fmt }}</strong>.
+  Both parties are requested to sign below to confirm their understanding
+  and acceptance of these terms.
+</p>
+
+<!-- ── Section 2: About Your Business ── -->
 <div class="section">
-  <div class="section-heading">Services Agreed</div>
+  <div class="section-heading">About Your Business</div>
   <div class="section-body">
-    {% if tasks %}
-    <ul class="services-list">
-      {% for task in tasks %}
-      <li>{{ task }}</li>
+    <p>
+      {{ full_name }} operates a <strong>{{ business_types_str }}</strong>
+      based in <strong>{{ country }}</strong>, serving customers in
+      <strong>{{ countries_sold }}</strong>. The business currently employs
+      <strong>{{ employee_count }}</strong> people and uses
+      <strong>{{ software_str }}</strong> for day-to-day operations.
+    </p>
+  </div>
+</div>
+
+<!-- ── Section 3: Why You Chose Karyaa ── -->
+<div class="section">
+  <div class="section-heading">Why You Chose Karyaa</div>
+  <div class="section-body">
+    <p>
+      During our discovery conversation, {{ full_name }} identified the following
+      as their primary operational challenges:
+      {% if pains %}
+        {% for p in pains -%}
+          <strong>{{ p }}</strong>{% if not loop.last %}{% if loop.revindex0 == 1 %}, and {% else %}, {% endif %}{% endif %}
+        {%- endfor %}.
+      {% else %}
+        <strong>{{ 'To be confirmed' }}</strong>.
+      {% endif %}
+    </p>
+    <p>
+      {{ full_name }} was spending approximately <strong>{{ admin_hours }}</strong>
+      hours per week on administrative tasks. The goal is to reclaim this time
+      to focus on <strong>{{ time_freed_use }}</strong>.
+    </p>
+  </div>
+</div>
+
+<!-- ── Section 4: Services Karyaa Will Provide ── -->
+<div class="section">
+  <div class="section-heading">Services Karyaa Will Provide</div>
+  <div class="section-body">
+    <p>
+      Karyaa will provide one dedicated, trained India-based team member
+      working exclusively for <strong>{{ business_name }}</strong> on the
+      following agreed services:
+    </p>
+
+    {% if has_tasks %}
+      {% for category, tasks in grouped_tasks %}
+        <div class="task-group">
+          <div class="task-group-title">{{ category }}</div>
+          <ul class="task-list">
+            {% for task in tasks %}
+            <li>{{ task }}</li>
+            {% endfor %}
+          </ul>
+        </div>
       {% endfor %}
-    </ul>
     {% else %}
-    <div class="detail-row"><span class="empty-value">No services agreed yet.</span></div>
+      <p><em>To be confirmed.</em></p>
     {% endif %}
-    {% if client['priority_task'] %}
-    <div class="priority-tag">⭐ Priority: {{ client['priority_task'] }}</div>
-    {% endif %}
-    {% if client['out_of_scope'] %}
-    <div class="detail-row">
-      <span class="detail-label">Out of Scope</span>
-      <span class="detail-value">{{ client['out_of_scope'] }}</span>
-    </div>
+
+    <p class="priority-line">
+      The priority task to begin immediately upon going live is:
+      <strong>{{ priority_task }}</strong>.
+    </p>
+
+    {% if out_of_scope %}
+    <p class="out-of-scope-line">
+      The following are explicitly outside the scope of this agreement:
+      <strong>{{ out_of_scope }}</strong>.
+    </p>
     {% endif %}
   </div>
 </div>
 
-<!-- ── Communication Structure ── -->
+<!-- ── Section 5: Your Karyaa Plan ── -->
 <div class="section">
-  <div class="section-heading">Communication Structure &amp; Daily Flow</div>
+  <div class="section-heading">Your Karyaa Plan</div>
   <div class="section-body">
-
-    <div class="sub-heading">General Communication</div>
-    {% for label, val in [
-      ('Preferred Method', client['comm_method']),
-      ('Update Frequency', client['update_frequency']),
-      ('Update Format', client['update_format']),
-      ('Client Working Hours', client['working_hours']),
-      ('Response Time from Staff', client['response_time']),
-      ('Staff Languages', languages_str),
-    ] %}
-    <div class="detail-row">
-      <span class="detail-label">{{ label }}</span>
-      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
-    </div>
-    {% endfor %}
-
-    {% if client['wa_group_name'] or client['wa_group_members'] %}
-    <div class="sub-heading">WhatsApp Group</div>
-    {% for label, val in [
-      ('Group Name', client['wa_group_name']),
-      ('Client Members', client['wa_group_members']),
-      ('Karyaa Supervisor in Group', client['wa_supervisor_in_group'] or 'Yes'),
-      ('Candidate in Group', client['wa_candidate_in_group'] or 'Yes'),
-    ] %}
-    <div class="detail-row">
-      <span class="detail-label">{{ label }}</span>
-      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    <div class="sub-heading">Daily Task Flow</div>
-    {% for label, val in [
-      ('How Tasks Are Given', client['task_delivery_method']),
-      ('Task Send Time', client['task_time']),
-      ('Task Confirmation Method', client['task_confirmation']),
-      ('Work Delivery Method', client['work_delivery']),
-    ] %}
-    <div class="detail-row">
-      <span class="detail-label">{{ label }}</span>
-      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
-    </div>
-    {% endfor %}
-
-    <div class="sub-heading">Daily Reporting</div>
-    {% for label, val in [
-      ('End-of-Day Summary', client['daily_summary'] or 'Yes'),
-      ('Summary Format', client['daily_summary_format']),
-      ('Summary Time', client['daily_summary_time']),
-      ('Direct WhatsApp Calls', client['direct_call']),
-    ] %}
-    <div class="detail-row">
-      <span class="detail-label">{{ label }}</span>
-      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
-    </div>
-    {% endfor %}
-
+    <p>
+      {{ full_name }} has subscribed to the Karyaa <strong>{{ plan_name }}</strong>
+      plan at <strong>{{ plan_price }}</strong> per month.
+      Payment status: <strong>{{ payment_status }}</strong>.
+      This agreement commences on <strong>{{ contract_start_fmt }}</strong>
+      with a minimum commitment of 3 months. Should the assigned team member
+      be unavailable for any reason, Karyaa guarantees a replacement within
+      5 working days at no additional cost.
+    </p>
   </div>
 </div>
 
-<!-- ── Success & Goals ── -->
+<!-- ── Section 6: How We Work Together ── -->
 <div class="section">
-  <div class="section-heading">Success &amp; Goals</div>
+  <div class="section-heading">How We Work Together</div>
   <div class="section-body">
-    {% for label, val in [
-      ('Success after 3 months', client['success_3mo']),
-      ('The one thing for renewal', client['renew_factor']),
-      ('Client concerns', client['concerns']),
-    ] %}
-    <div class="detail-row">
-      <span class="detail-label">{{ label }}</span>
-      <span class="detail-value {% if not val %}empty-value{% endif %}">{{ val or '—' }}</span>
+    <p>
+      The following communication structure has been agreed to ensure smooth,
+      efficient daily collaboration between {{ full_name }} and their Karyaa
+      team member:
+    </p>
+    <p>
+      Day-to-day communication will run on <strong>{{ comm_method }}</strong>,
+      with tasks specifically delivered via
+      <strong>{{ task_delivery_method }}</strong>. {{ full_name }} will send
+      tasks or instructions by <strong>{{ task_time }}</strong>. The Karyaa
+      team member will confirm receipt of every task within 15 minutes (via
+      <strong>{{ task_confirmation }}</strong>) and provide a realistic
+      completion time.
+    </p>
+    <p>
+      Completed work will be delivered via <strong>{{ work_delivery }}</strong>.
+      Status updates will be shared in the format of
+      <strong>{{ update_format }}</strong> at a frequency of
+      <strong>{{ update_frequency }}</strong>.
+    </p>
+    <p>
+      End-of-day summary: <strong>{{ daily_summary }}</strong>. When sent, it
+      will be delivered as <strong>{{ daily_summary_format }}</strong> by
+      <strong>{{ daily_summary_time }}</strong> every working day, outlining
+      completed tasks, work in progress, and any items requiring client input.
+    </p>
+    <p>
+      A dedicated WhatsApp group named <strong>"{{ wa_group_name }}"</strong>
+      will be created. From the client side, the group will include
+      <strong>{{ wa_group_members }}</strong>. From Karyaa's side, a supervisor
+      will be in the group (<strong>{{ wa_supervisor_in_group }}</strong>) along
+      with the assigned team member (<strong>{{ wa_candidate_in_group }}</strong>).
+      Direct WhatsApp calls between the client and team member:
+      <strong>{{ direct_call }}</strong>.
+    </p>
+    <p>
+      {{ full_name }}'s working hours are <strong>{{ working_hours }}</strong>.
+      The Karyaa team member will be available and responsive during these hours.
+      Expected response time: <strong>{{ response_time }}</strong>. The team
+      member will communicate in <strong>{{ languages_str }}</strong>.
+    </p>
+    <div class="gold-italic">
+      Karyaa manages your team member. You just focus on your business.
     </div>
-    {% endfor %}
   </div>
 </div>
 
-<!-- ── Out of Scope ── -->
-{% if client['out_of_scope'] %}
+<!-- ── Section 7: Success Goals ── -->
 <div class="section">
-  <div class="section-heading">What Is Out of Scope</div>
+  <div class="section-heading">Success Goals</div>
   <div class="section-body">
-    <div class="detail-row">
-      <span class="detail-value">{{ client['out_of_scope'] }}</span>
-    </div>
+    <p>
+      At the end of our discovery call, {{ full_name }} described success
+      after 3 months as follows:
+    </p>
+    <div class="quote-box">{{ success_3mo }}</div>
+
+    <p>
+      The single most important outcome that would lead to renewal without
+      question was described as:
+    </p>
+    <div class="quote-box">{{ renew_factor }}</div>
+
+    <p>
+      Karyaa takes full ownership of delivering against these goals.
+      Progress will be reviewed monthly.
+    </p>
   </div>
 </div>
-{% endif %}
 
-<!-- ── Signature Block ── -->
+<!-- ── Section 8: Karyaa's Commitments ── -->
+<div class="section">
+  <div class="section-heading">Karyaa's Commitments to You</div>
+  <div class="section-body">
+    <p>As your managed staffing partner, Karyaa commits to the following:</p>
+    <ul class="commit-list">
+      <li>One dedicated team member working exclusively for your business — not shared with other clients</li>
+      <li>Full training on Indian grocery operations before your team member goes live</li>
+      <li>Day-to-day management and supervision by Karyaa — you do not manage the person</li>
+      <li>All SOPs and working processes created by Karyaa on your behalf</li>
+      <li>5 working day replacement guarantee if your team member leaves or underperforms</li>
+      <li>Monthly performance review with your account manager</li>
+      <li>Direct escalation line to Karyaa management at all times</li>
+    </ul>
+    <p>
+      Karyaa does not operate as a freelancer marketplace. We are your
+      operations partner in India.
+    </p>
+  </div>
+</div>
+
+<!-- ── Signature block ── -->
 <div class="signature-section">
+  <p class="sig-preface">
+    By signing below, both parties confirm they have read, understood, and
+    agreed to the terms outlined in this Client Brief dated
+    <strong>{{ today }}</strong>.
+  </p>
   <div class="sig-heading">Authorisation &amp; Agreement</div>
   <div class="sig-grid">
     <div class="sig-field">

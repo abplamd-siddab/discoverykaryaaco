@@ -1,0 +1,187 @@
+The Client Brief PDF has two problems that need fixing completely.
+
+PROBLEM 1 — MISSING DATA:
+The PDF is only showing a few fields even though the full 
+discovery form has been filled in. Fix this so that ALL 
+sections of the discovery form are reflected in the PDF.
+Specifically include data from:
+- Section A (client details)
+- Section B (their business)
+- Section C (pain points — summarised, not raw text)
+- Section D (all checked tasks — grouped by category)
+- Section E (communication structure — all fields)
+- Section F (success goals)
+Do NOT include Section G (internal notes) or Section H 
+(SOP notes) in the client-facing PDF.
+
+PROBLEM 2 — PLAIN DATA DUMP:
+The PDF currently reads like a copied form. 
+Rewrite it to read like a professional service agreement 
+document — with proper sentences and paragraphs.
+
+Here is exactly how each section should be written:
+
+---
+
+SECTION 1 — INTRODUCTION PARAGRAPH
+After the client details box, add this opening paragraph, 
+filling in the [brackets] dynamically from the form data:
+
+"This Client Brief confirms the service agreement between 
+[Client Name] of [Business Name] and Karyaa, a managed 
+remote staffing service operated by Siddab Ventures Pvt Ltd, 
+India. This document outlines the scope of services, 
+communication protocols, and mutual expectations agreed 
+during the discovery call on [Date]. Both parties are 
+requested to sign below to confirm their understanding 
+and acceptance of these terms."
+
+---
+
+SECTION 2 — ABOUT YOUR BUSINESS
+Write a short paragraph using the form data:
+
+"[Client Name] operates a [business type] based in 
+[country], serving customers in [countries they sell in]. 
+The business currently employs [number] people and uses 
+[software list] for day-to-day operations."
+
+---
+
+SECTION 3 — WHY YOU CHOSE KARYAA
+Write this as a paragraph using the pain points from 
+Section C of the form:
+
+"During our discovery conversation, [Client Name] identified 
+the following as their primary operational challenges:
+[Pain Point 1], [Pain Point 2], and [Pain Point 3].
+[Client Name] was spending approximately [X hours] per week 
+on administrative tasks. The goal is to reclaim this time 
+to focus on [what they said they would do with freed time]."
+
+---
+
+SECTION 4 — SERVICES KARYAA WILL PROVIDE
+Open with this sentence:
+"Karyaa will provide one dedicated, trained India-based 
+team member working exclusively for [Business Name] on 
+the following agreed services:"
+
+Then list all checked tasks grouped by category with 
+gold square bullets ▪ as designed.
+
+Close with:
+"The priority task to begin immediately upon going live 
+is: [Priority task field from form]."
+
+If out-of-scope tasks were noted, add:
+"The following are explicitly outside the scope of this 
+agreement: [Out of scope field]."
+
+---
+
+SECTION 5 — YOUR KARYAA PLAN
+Write as a paragraph:
+
+"[Client Name] has subscribed to the Karyaa [Plan Name] 
+at [price] per month. Payment status: [payment status]. 
+This agreement commences on [start date] with a minimum 
+commitment of 3 months. Should the assigned team member 
+be unavailable for any reason, Karyaa guarantees a 
+replacement within 5 working days at no additional cost."
+
+---
+
+SECTION 6 — HOW WE WORK TOGETHER
+Open with:
+"The following communication structure has been agreed 
+to ensure smooth, efficient daily collaboration between 
+[Client Name] and their Karyaa team member:"
+
+Then write as sentences:
+"Tasks will be assigned via [preferred method]. 
+[Client Name] will send tasks or instructions by 
+[task send time]. The Karyaa team member will confirm 
+receipt of every task within 15 minutes and provide 
+a realistic completion time.
+
+Completed work will be delivered via [delivery method]. 
+A daily end-of-day summary will be sent by [summary time] 
+every working day, outlining completed tasks, work in 
+progress, and any items requiring client input.
+
+A dedicated WhatsApp group named '[group name]' will 
+be created with [client name], the assigned team member, 
+and a Karyaa supervisor. Updates frequency: [frequency].
+
+[Client Name]'s working hours are [working hours]. 
+The Karyaa team member will be available and responsive 
+during these hours. Expected response time: [response time].
+
+The team member will communicate in [language preferences]."
+
+Close this section with this line in gold italic:
+"Karyaa manages your team member. You just focus on 
+your business."
+
+---
+
+SECTION 7 — SUCCESS GOALS
+Open with:
+"At the end of our discovery call, [Client Name] described 
+success after 3 months as follows:"
+
+Then show their exact answer from Section F in italics 
+inside a light grey quote box.
+
+Then:
+"The single most important outcome that would lead to 
+renewal without question was described as:"
+
+Show their answer from the renewal question in italics 
+inside a light grey quote box.
+
+"Karyaa takes full ownership of delivering against 
+these goals. Progress will be reviewed monthly."
+
+---
+
+SECTION 8 — KARYAA'S COMMITMENTS TO YOU
+This section is always the same — fixed text, not from form:
+
+"As your managed staffing partner, Karyaa commits to 
+the following:
+
+▪ One dedicated team member working exclusively 
+  for your business — not shared with other clients
+▪ Full training on Indian grocery operations before 
+  your team member goes live
+▪ Day-to-day management and supervision by Karyaa — 
+  you do not manage the person
+▪ All SOPs and working processes created by Karyaa 
+  on your behalf
+▪ 5 working day replacement guarantee if your team 
+  member leaves or underperforms
+▪ Monthly performance review with your account manager
+▪ Direct escalation line to Karyaa management 
+  at all times
+
+Karyaa does not operate as a freelancer marketplace. 
+We are your operations partner in India."
+
+---
+
+SIGNATURE BLOCK — as previously designed with gold border.
+
+Add above the signature lines:
+"By signing below, both parties confirm they have read, 
+understood, and agreed to the terms outlined in this 
+Client Brief dated [date]."
+
+---
+
+The PDF should be 3 to 4 pages long when fully filled.
+Every [bracket] must be dynamically populated from 
+the saved form data in the database.
+If a field was left blank in the form, replace with 
+"To be confirmed" — never leave a blank or show a dash.

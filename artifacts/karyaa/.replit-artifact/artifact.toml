@@ -12,7 +12,7 @@ paths = ["/"]
 PORT = "8080"
 
 [services.development]
-run = "python artifacts/karyaa/app.py"
+run = "python app.py"
 
 [services.production]
-run = "gunicorn --chdir artifacts/karyaa --bind 0.0.0.0:8080 --workers 2 --timeout 120 app:app"
+run = "gunicorn --bind 0.0.0.0:8080 --workers 2 --timeout 120 app:app"
