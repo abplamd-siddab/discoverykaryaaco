@@ -7,7 +7,7 @@
 
 @page {
   size: A4;
-  margin: 3.4cm 2.2cm 2cm 2.2cm;
+  margin: 4.6cm 2.2cm 2cm 2.2cm;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,44 +25,10 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0;
   background: #0D1B2A;
-  padding: 14px 28px 0 28px;
 }
-.pdf-header-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-bottom: 12px;
-}
-.pdf-header-left { line-height: 1; }
-.pdf-header-wordmark {
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-size: 32pt;
-  font-weight: 400;
-  font-style: italic;
-  color: #ffffff;
-  letter-spacing: 2px;
+.pdf-header img {
+  width: 100%;
   display: block;
-  line-height: 1;
-}
-.pdf-header-tagline {
-  font-size: 8pt;
-  font-weight: 500;
-  color: #C8962A;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  margin-top: 5px;
-  display: block;
-}
-.pdf-header-right {
-  text-align: right;
-  padding-bottom: 4px;
-}
-.pdf-header-label {
-  font-size: 10pt;
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
 }
 .pdf-header-rule { height: 3px; background: #C8962A; }
 
@@ -285,15 +251,7 @@ body {
 
 <!-- ── Repeating header ── -->
 <div class="pdf-header">
-  <div class="pdf-header-inner">
-    <div class="pdf-header-left">
-      <span class="pdf-header-wordmark">karyaa</span>
-      <span class="pdf-header-tagline">Your Team in India</span>
-    </div>
-    <div class="pdf-header-right">
-      <span class="pdf-header-label">Client Brief</span>
-    </div>
-  </div>
+  <img src="karyaa-logo-pdf.svg" alt="Karyaa">
   <div class="pdf-header-rule"></div>
 </div>
 
