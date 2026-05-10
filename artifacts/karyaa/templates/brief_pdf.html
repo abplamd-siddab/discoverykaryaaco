@@ -7,7 +7,7 @@
 
 @page {
   size: A4;
-  margin: 4.6cm 2.2cm 2cm 2.2cm;
+  margin: 43mm 2.2cm 2cm 2.2cm;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,14 +23,19 @@ body {
 /* ── Repeating header ── */
 .pdf-header {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  width: 210mm;   /* exact A4 page width — bypasses % vs content-area ambiguity */
   background: #0D1B2A;
+  margin: 0;
+  padding: 0;
 }
 .pdf-header img {
-  width: 100%;
   display: block;
+  width: 210mm;   /* match explicitly so WeasyPrint scales to full-page width */
+  height: auto;
 }
-.pdf-header-rule { height: 3px; background: #C8962A; }
+.pdf-header-rule { height: 3px; background: #C8962A; margin: 0; }
 
 /* ── Footer ── */
 .pdf-footer {
