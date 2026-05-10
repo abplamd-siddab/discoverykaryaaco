@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* Reserve top/bottom space on every page for fixed header & footer */
 @page {
   size: A4;
   margin: 3.4cm 2.2cm 2cm 2.2cm;
@@ -34,22 +33,35 @@ body {
   align-items: flex-end;
   padding-bottom: 12px;
 }
+.pdf-header-left { line-height: 1; }
 .pdf-header-wordmark {
-  font-family: 'Cormorant Garamond', 'Georgia', serif;
-  font-size: 28pt; font-weight: 400;
-  color: #ffffff; letter-spacing: 2px;
-  line-height: 1; display: block;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 32pt;
+  font-weight: 400;
+  font-style: italic;
+  color: #ffffff;
+  letter-spacing: 2px;
+  display: block;
+  line-height: 1;
 }
 .pdf-header-tagline {
-  font-size: 7pt; font-weight: 500;
-  color: #C8962A; letter-spacing: 3px;
+  font-size: 8pt;
+  font-weight: 500;
+  color: #C8962A;
+  letter-spacing: 4px;
   text-transform: uppercase;
-  margin-top: 4px; display: block;
+  margin-top: 5px;
+  display: block;
 }
-.pdf-header-right { text-align: right; padding-bottom: 4px; }
+.pdf-header-right {
+  text-align: right;
+  padding-bottom: 4px;
+}
 .pdf-header-label {
-  font-size: 8pt; font-weight: 600;
-  color: #B0BEC5; letter-spacing: 2.5px;
+  font-size: 10pt;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
 }
 .pdf-header-rule { height: 3px; background: #C8962A; }
@@ -81,7 +93,8 @@ body {
   border-radius: 2px;
 }
 .client-block-title {
-  font-size: 8pt; font-weight: 700;
+  font-size: 8pt;
+  font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: #C8962A;
@@ -93,7 +106,8 @@ body {
   gap: 8px 24px;
 }
 .client-meta-label {
-  font-size: 7pt; font-weight: 700;
+  font-size: 7pt;
+  font-weight: 700;
   color: #C8962A;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -101,7 +115,8 @@ body {
   margin-bottom: 2px;
 }
 .client-meta-value {
-  font-size: 9.5pt; font-weight: 600;
+  font-size: 9.5pt;
+  font-weight: 600;
   color: #0D1B2A;
 }
 
@@ -111,7 +126,6 @@ body {
   border: 1px solid #e0e0e0;
   border-bottom: 2px solid #C8962A;
   border-radius: 2px;
-  /* No overflow:hidden — it blocks WeasyPrint page-break logic */
 }
 .section-heading {
   background: #0D1B2A;
@@ -121,7 +135,6 @@ body {
   text-transform: uppercase;
   letter-spacing: 2px;
   padding: 8px 14px;
-  /* Keep heading glued to the first line of body that follows */
   page-break-after: avoid;
   break-after: avoid;
 }
@@ -135,7 +148,6 @@ body {
 }
 .section-body p:last-child { margin-bottom: 0; }
 
-/* Intro paragraph (no boxed section) */
 .intro-para {
   margin-bottom: 22px;
   padding: 0 4px;
@@ -144,12 +156,8 @@ body {
   line-height: 1.6;
 }
 
-/* Sub-group heading inside services */
-.task-group {
-  margin-top: 8px;
-}
+.task-group { margin-top: 8px; }
 .task-group:first-child { margin-top: 4px; }
-
 .task-group-title {
   font-size: 8pt;
   font-weight: 700;
@@ -190,7 +198,6 @@ body {
   font-size: 9.5pt;
 }
 
-/* Quote box for success goals */
 .quote-box {
   background: #f4f5f7;
   border-left: 3px solid #C8962A;
@@ -202,7 +209,6 @@ body {
   line-height: 1.5;
 }
 
-/* Gold italic closing line */
 .gold-italic {
   margin-top: 10px;
   text-align: center;
@@ -212,7 +218,6 @@ body {
   font-weight: 500;
 }
 
-/* Commitment list */
 .commit-list {
   list-style: none;
   padding-left: 4px;
@@ -234,7 +239,6 @@ body {
   top: -1px;
 }
 
-/* Signature block */
 .signature-section {
   margin-top: 22px;
   border: 1px solid #C8962A;
@@ -299,109 +303,144 @@ body {
   <span class="pdf-footer-text">Confidential</span>
 </div>
 
-<!-- ── Client meta block ── -->
+<!-- ── Client meta block (FIX 3: only filled cells) ── -->
 <div class="client-block">
   <div class="client-block-title">Client Details</div>
   <div class="client-meta-grid">
+
     <div class="client-meta-item">
       <span class="client-meta-label">Date</span>
       <span class="client-meta-value">{{ today }}</span>
     </div>
+
     <div class="client-meta-item">
       <span class="client-meta-label">Client</span>
       <span class="client-meta-value">{{ full_name }}</span>
     </div>
+
+    {% if business_name %}
     <div class="client-meta-item">
       <span class="client-meta-label">Business</span>
       <span class="client-meta-value">{{ business_name }}</span>
     </div>
+    {% endif %}
+
+    {% if email %}
     <div class="client-meta-item">
       <span class="client-meta-label">Email</span>
       <span class="client-meta-value">{{ email }}</span>
     </div>
+    {% endif %}
+
+    {% if whatsapp %}
     <div class="client-meta-item">
       <span class="client-meta-label">WhatsApp</span>
       <span class="client-meta-value">{{ whatsapp }}</span>
     </div>
+    {% endif %}
+
+    {% if country %}
     <div class="client-meta-item">
       <span class="client-meta-label">Country</span>
       <span class="client-meta-value">{{ country }}</span>
     </div>
+    {% endif %}
+
+    {% if timezone %}
     <div class="client-meta-item">
       <span class="client-meta-label">Timezone</span>
       <span class="client-meta-value">{{ timezone }}</span>
     </div>
+    {% endif %}
+
+    {% if referral_source %}
     <div class="client-meta-item">
       <span class="client-meta-label">Referral Source</span>
       <span class="client-meta-value">{{ referral_source }}</span>
     </div>
+    {% endif %}
+
     <div class="client-meta-item">
       <span class="client-meta-label">Plan</span>
-      <span class="client-meta-value">{{ plan_name }}</span>
+      <span class="client-meta-value">{{ plan_name }}{% if plan_price %} · {{ plan_price }}/mo{% endif %}</span>
     </div>
+
     <div class="client-meta-item">
       <span class="client-meta-label">Contract Start</span>
       <span class="client-meta-value">{{ contract_start_fmt }}</span>
     </div>
+
+    {% if discovery_date_fmt %}
     <div class="client-meta-item">
       <span class="client-meta-label">Discovery Call</span>
       <span class="client-meta-value">{{ discovery_date_fmt }}</span>
     </div>
+    {% endif %}
+
+    {% if payment_status %}
     <div class="client-meta-item">
       <span class="client-meta-label">Payment Status</span>
       <span class="client-meta-value">{{ payment_status }}</span>
     </div>
+    {% endif %}
+
   </div>
 </div>
 
-<!-- ── Section 1: Introduction (no boxed section) ── -->
+<!-- ── Intro paragraph ── -->
 <p class="intro-para">
   This Client Brief confirms the service agreement between
-  <strong>{{ full_name }}</strong> of <strong>{{ business_name }}</strong> and Karyaa,
-  a managed remote staffing service operated by Siddab Ventures Pvt Ltd, India.
+  <strong>{{ full_name }}</strong>{% if business_name %} of <strong>{{ business_name }}</strong>{% endif %}
+  and Karyaa, a managed remote staffing service operated by Siddab Ventures Pvt Ltd, India.
   This document outlines the scope of services, communication protocols,
-  and mutual expectations agreed during the discovery call on
-  <strong>{{ discovery_date_fmt }}</strong>.
+  and mutual expectations agreed{% if discovery_date_fmt %} during the discovery call on
+  <strong>{{ discovery_date_fmt }}</strong>{% endif %}.
   Both parties are requested to sign below to confirm their understanding
   and acceptance of these terms.
 </p>
 
 <!-- ── Section 2: About Your Business ── -->
+{% if business_types_str or country or countries_sold or employee_count or software_str %}
 <div class="section">
   <div class="section-heading">About Your Business</div>
   <div class="section-body">
     <p>
-      {{ full_name }} operates a <strong>{{ business_types_str }}</strong>
-      based in <strong>{{ country }}</strong>, serving customers in
-      <strong>{{ countries_sold }}</strong>. The business currently employs
-      <strong>{{ employee_count }}</strong> people and uses
-      <strong>{{ software_str }}</strong> for day-to-day operations.
+      {{ full_name }}{% if business_types_str %} operates a <strong>{{ business_types_str }}</strong>{% endif %}{% if country %} based in <strong>{{ country }}</strong>{% endif %}{% if countries_sold %}, serving customers in <strong>{{ countries_sold }}</strong>{% endif %}.
+      {% if employee_count %}The business currently employs <strong>{{ employee_count }}</strong> people{% if software_str %}, using <strong>{{ software_str }}</strong> for day-to-day operations{% endif %}.
+      {% elif software_str %}The business uses <strong>{{ software_str }}</strong> for day-to-day operations.{% endif %}
     </p>
+    {% if has_backoffice == 'Yes' and backoffice_details %}
+    <p>{{ full_name }} currently has in-house administration support: <strong>{{ backoffice_details }}</strong>.</p>
+    {% endif %}
   </div>
 </div>
+{% endif %}
 
 <!-- ── Section 3: Why You Chose Karyaa ── -->
+{% if pains or admin_hours or time_freed_use or outsource_history %}
 <div class="section">
   <div class="section-heading">Why You Chose Karyaa</div>
   <div class="section-body">
+    {% if pains %}
     <p>
       During our discovery conversation, {{ full_name }} identified the following
       as their primary operational challenges:
-      {% if pains %}
-        {% for p in pains -%}
-          <strong>{{ p }}</strong>{% if not loop.last %}{% if loop.revindex0 == 1 %}, and {% else %}, {% endif %}{% endif %}
-        {%- endfor %}.
-      {% else %}
-        <strong>{{ 'To be confirmed' }}</strong>.
-      {% endif %}
+      {% for p in pains -%}
+        <strong>{{ p }}</strong>{% if not loop.last %}{% if loop.revindex0 == 1 %}, and {% else %}, {% endif %}{% endif %}
+      {%- endfor %}.
     </p>
+    {% endif %}
+    {% if admin_hours or time_freed_use %}
     <p>
-      {{ full_name }} was spending approximately <strong>{{ admin_hours }}</strong>
-      hours per week on administrative tasks. The goal is to reclaim this time
-      to focus on <strong>{{ time_freed_use }}</strong>.
+      {% if admin_hours %}{{ full_name }} was spending approximately <strong>{{ admin_hours }}</strong> hours per week on administrative tasks. {% endif %}{% if time_freed_use %}The goal is to reclaim this time to focus on <strong>{{ time_freed_use }}</strong>.{% endif %}
     </p>
+    {% endif %}
+    {% if outsource_history %}
+    <p>{{ outsource_history }}</p>
+    {% endif %}
   </div>
 </div>
+{% endif %}
 
 <!-- ── Section 4: Services Karyaa Will Provide ── -->
 <div class="section">
@@ -409,7 +448,7 @@ body {
   <div class="section-body">
     <p>
       Karyaa will provide one dedicated, trained India-based team member
-      working exclusively for <strong>{{ business_name }}</strong> on the
+      working exclusively for <strong>{{ business_name or full_name }}</strong> on the
       following agreed services:
     </p>
 
@@ -424,14 +463,14 @@ body {
           </ul>
         </div>
       {% endfor %}
-    {% else %}
-      <p><em>To be confirmed.</em></p>
     {% endif %}
 
+    {% if priority_task %}
     <p class="priority-line">
       The priority task to begin immediately upon going live is:
       <strong>{{ priority_task }}</strong>.
     </p>
+    {% endif %}
 
     {% if out_of_scope %}
     <p class="out-of-scope-line">
@@ -448,8 +487,8 @@ body {
   <div class="section-body">
     <p>
       {{ full_name }} has subscribed to the Karyaa <strong>{{ plan_name }}</strong>
-      plan at <strong>{{ plan_price }}</strong> per month.
-      Payment status: <strong>{{ payment_status }}</strong>.
+      plan{% if plan_price %} at <strong>{{ plan_price }}</strong> per month{% endif %}.
+      {% if payment_status %}Payment status: <strong>{{ payment_status }}</strong>.{% endif %}
       This agreement commences on <strong>{{ contract_start_fmt }}</strong>
       with a minimum commitment of 3 months. Should the assigned team member
       be unavailable for any reason, Karyaa guarantees a replacement within
@@ -459,6 +498,8 @@ body {
 </div>
 
 <!-- ── Section 6: How We Work Together ── -->
+{% set has_comm = comm_method or task_delivery_method or task_time or task_confirmation or work_delivery or update_format or update_frequency or working_hours or response_time or languages_str or daily_summary or wa_group_name %}
+{% if has_comm %}
 <div class="section">
   <div class="section-heading">How We Work Together</div>
   <div class="section-body">
@@ -467,63 +508,79 @@ body {
       efficient daily collaboration between {{ full_name }} and their Karyaa
       team member:
     </p>
+
+    {% if comm_method or task_delivery_method or task_time or task_confirmation %}
     <p>
-      Day-to-day communication will run on <strong>{{ comm_method }}</strong>,
-      with tasks specifically delivered via
-      <strong>{{ task_delivery_method }}</strong>. {{ full_name }} will send
-      tasks or instructions by <strong>{{ task_time }}</strong>. The Karyaa
-      team member will confirm receipt of every task within 15 minutes (via
-      <strong>{{ task_confirmation }}</strong>) and provide a realistic
-      completion time.
+      {% if comm_method %}Day-to-day communication will run on <strong>{{ comm_method }}</strong>{% if task_delivery_method %}, with tasks specifically delivered via <strong>{{ task_delivery_method }}</strong>{% endif %}.{% endif %}
+      {% if task_time %}{{ full_name }} will send tasks or instructions by <strong>{{ task_time }}</strong>.{% endif %}
+      {% if task_confirmation %}The Karyaa team member will confirm receipt of every task within 15 minutes (via <strong>{{ task_confirmation }}</strong>) and provide a realistic completion time.{% endif %}
     </p>
+    {% endif %}
+
+    {% if work_delivery or update_format or update_frequency %}
     <p>
-      Completed work will be delivered via <strong>{{ work_delivery }}</strong>.
-      Status updates will be shared in the format of
-      <strong>{{ update_format }}</strong> at a frequency of
-      <strong>{{ update_frequency }}</strong>.
+      {% if work_delivery %}Completed work will be delivered via <strong>{{ work_delivery }}</strong>.{% endif %}
+      {% if update_format or update_frequency %}Status updates will be shared{% if update_format %} in the format of <strong>{{ update_format }}</strong>{% endif %}{% if update_frequency %} at a frequency of <strong>{{ update_frequency }}</strong>{% endif %}.{% endif %}
     </p>
+    {% endif %}
+
+    {% if daily_summary %}
     <p>
-      End-of-day summary: <strong>{{ daily_summary }}</strong>. When sent, it
-      will be delivered as <strong>{{ daily_summary_format }}</strong> by
-      <strong>{{ daily_summary_time }}</strong> every working day, outlining
-      completed tasks, work in progress, and any items requiring client input.
+      End-of-day summary: <strong>{{ daily_summary }}</strong>.{% if daily_summary_format %} When sent, it will be delivered as <strong>{{ daily_summary_format }}</strong>{% if daily_summary_time %} by <strong>{{ daily_summary_time }}</strong>{% endif %} every working day, outlining completed tasks, work in progress, and any items requiring client input.{% endif %}
     </p>
+    {% endif %}
+
+    {% if wa_group_name %}
     <p>
-      A dedicated WhatsApp group named <strong>"{{ wa_group_name }}"</strong>
-      will be created. From the client side, the group will include
-      <strong>{{ wa_group_members }}</strong>. From Karyaa's side, a supervisor
-      will be in the group (<strong>{{ wa_supervisor_in_group }}</strong>) along
-      with the assigned team member (<strong>{{ wa_candidate_in_group }}</strong>).
-      Direct WhatsApp calls between the client and team member:
-      <strong>{{ direct_call }}</strong>.
+      A dedicated WhatsApp group named <strong>"{{ wa_group_name }}"</strong> will be created.
+      {% if wa_group_members %}From the client side, the group will include <strong>{{ wa_group_members }}</strong>.{% endif %}
+      {% if wa_supervisor_in_group %}From Karyaa's side, a supervisor will be in the group (<strong>{{ wa_supervisor_in_group }}</strong>){% if wa_candidate_in_group %} along with the assigned team member (<strong>{{ wa_candidate_in_group }}</strong>){% endif %}.{% endif %}
+      {% if direct_call %}Direct WhatsApp calls between the client and team member: <strong>{{ direct_call }}</strong>.{% endif %}
     </p>
+    {% endif %}
+
+    {% if working_hours or response_time or languages_str %}
     <p>
-      {{ full_name }}'s working hours are <strong>{{ working_hours }}</strong>.
-      The Karyaa team member will be available and responsive during these hours.
-      Expected response time: <strong>{{ response_time }}</strong>. The team
-      member will communicate in <strong>{{ languages_str }}</strong>.
+      {% if working_hours %}{{ full_name }}'s working hours are <strong>{{ working_hours }}</strong>. The Karyaa team member will be available and responsive during these hours.{% endif %}
+      {% if response_time %}Expected response time: <strong>{{ response_time }}</strong>.{% endif %}
+      {% if languages_str %}The team member will communicate in <strong>{{ languages_str }}</strong>.{% endif %}
     </p>
+    {% endif %}
+
     <div class="gold-italic">
       Karyaa manages your team member. You just focus on your business.
     </div>
   </div>
 </div>
+{% endif %}
 
 <!-- ── Section 7: Success Goals ── -->
+{% if success_3mo or renew_factor or concerns %}
 <div class="section">
   <div class="section-heading">Success Goals</div>
   <div class="section-body">
+
+    {% if success_3mo %}
     <p>
       At the end of our discovery call, {{ full_name }} described success
       after 3 months as follows:
     </p>
     <div class="quote-box">{{ success_3mo }}</div>
+    {% endif %}
 
+    {% if renew_factor %}
     <p>
       The single most important outcome that would lead to renewal without
       question was described as:
     </p>
     <div class="quote-box">{{ renew_factor }}</div>
+    {% endif %}
+
+    {% if concerns %}
+    <p>
+      Client concerns noted during the discovery call: <em>{{ concerns }}</em>
+    </p>
+    {% endif %}
 
     <p>
       Karyaa takes full ownership of delivering against these goals.
@@ -531,6 +588,7 @@ body {
     </p>
   </div>
 </div>
+{% endif %}
 
 <!-- ── Section 8: Karyaa's Commitments ── -->
 <div class="section">
@@ -539,7 +597,7 @@ body {
     <p>As your managed staffing partner, Karyaa commits to the following:</p>
     <ul class="commit-list">
       <li>One dedicated team member working exclusively for your business — not shared with other clients</li>
-      <li>Full training on Indian grocery operations before your team member goes live</li>
+      <li>Full training and onboarding before your team member goes live</li>
       <li>Day-to-day management and supervision by Karyaa — you do not manage the person</li>
       <li>All SOPs and working processes created by Karyaa on your behalf</li>
       <li>5 working day replacement guarantee if your team member leaves or underperforms</li>

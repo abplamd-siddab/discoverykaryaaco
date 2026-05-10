@@ -584,6 +584,20 @@ def archive_client(client_id):
 
 # ---------------------------------------------------------------- Client Brief
 
+MANDATORY_PDF_FIELDS = [
+    ("full_name",           "Client Full Name"),
+    ("plan",                "Plan Selected"),
+    ("contract_start_date", "Contract Start Date"),
+]
+
+def _check_mandatory(client):
+    missing = []
+    for field, label in MANDATORY_PDF_FIELDS:
+        val = client[field]
+        if not val or not str(val).strip():
+            missing.append(label)
+    return missing
+
 @app.route("/clients/<int:client_id>/brief")
 @login_required
 def client_brief(client_id):
@@ -591,18 +605,24 @@ def client_brief(client_id):
     client = db.execute("SELECT * FROM clients WHERE id=?", (client_id,)).fetchone()
     if not client:
         abort(404)
-    # Log a timeline event the first time a brief is generated for this client
-    existing = db.execute(
-        "SELECT 1 FROM client_timeline WHERE client_id=? AND event='Client brief generated' LIMIT 1",
-        (client_id,),
-    ).fetchone()
-    if not existing:
-        db.execute(
-            "INSERT INTO client_timeline (client_id, event) VALUES (?, ?)",
-            (client_id, "Client brief generated"),
-        )
-        db.commit()
-    return render_template("client_brief.html", client=client)
+    missing_fields = _check_mandatory(client)
+    if not missing_fields:
+        existing = db.execute(
+            "SELECT 1 FROM client_timeline WHERE client_id=? AND event='Client brief generated' LIMIT 1",
+            (client_id,),
+        ).fetchone()
+        if not existing:
+            db.execute(
+                "INSERT INTO client_timeline (client_id, event) VALUES (?, ?)",
+                (client_id, "Client brief generated"),
+            )
+            db.commit()
+    return render_template(
+        "client_brief.html",
+        client=client,
+        missing_fields=missing_fields,
+        today=date.today().strftime("%B %d, %Y"),
+    )
 
 @app.route("/clients/<int:client_id>/brief.pdf")
 @login_required
@@ -611,6 +631,18 @@ def client_brief_pdf(client_id):
     client = db.execute("SELECT * FROM clients WHERE id=?", (client_id,)).fetchone()
     if not client:
         abort(404)
+    missing = _check_mandatory(client)
+    if missing:
+        items_html = "".join(f"<li>{m}</li>" for m in missing)
+        return (
+            f"""<!DOCTYPE html><html><body style="font-family:sans-serif;padding:48px">
+            <div style="background:#fff0f0;border:2px solid #c00;border-radius:6px;padding:24px 28px;max-width:560px">
+            <p style="font-weight:700;color:#900;margin:0 0 10px">Cannot generate PDF</p>
+            <p style="color:#444;margin:0 0 12px">Please complete the following fields before generating the Client Brief:</p>
+            <ul style="color:#900;margin:0;padding-left:20px">{items_html}</ul>
+            </div></body></html>""",
+            400,
+        )
     pdf_bytes = generate_brief_pdf(client)
     filename = f"Karyaa_Brief_{(client['full_name'] or 'client').replace(' ', '_')}.pdf"
     return send_file(
@@ -620,28 +652,27 @@ def client_brief_pdf(client_id):
         download_name=filename,
     )
 
-TBC = "To be confirmed"
-
-def _tbc(v):
+def _val(v):
+    """Return stripped string or '' for None/blank."""
     if v is None:
-        return TBC
-    s = str(v).strip()
-    return s if s else TBC
+        return ""
+    return str(v).strip()
 
-def _list_or_tbc(json_field):
+def _list_val(json_field):
+    """Return comma-joined list or '' if empty."""
     items = parse_json_field(json_field)
     items = [i for i in items if i and str(i).strip()]
-    return ", ".join(items) if items else TBC
+    return ", ".join(items) if items else ""
 
 def _split_plan(plan):
-    """'Growth $400/month' -> ('Growth', '$400'). 'Enterprise' -> ('Enterprise', 'custom pricing')."""
+    """'Growth $400/month' -> ('Growth', '$400'). 'Enterprise' -> ('Enterprise', '')."""
     if not plan or not plan.strip():
-        return (TBC, TBC)
+        return ("", "")
     if "$" in plan:
         name, rest = plan.split("$", 1)
         price = "$" + rest.split("/")[0].strip()
-        return (name.strip() or TBC, price)
-    return (plan.strip(), "custom pricing")
+        return (name.strip(), price)
+    return (plan.strip(), "")
 
 def _group_selected_tasks(selected):
     """Return [(category, [task,...]), ...] preserving TASK_GROUPS order."""
@@ -659,7 +690,7 @@ def _group_selected_tasks(selected):
 
 def _format_date(iso_str):
     if not iso_str:
-        return TBC
+        return ""
     for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
         try:
             return datetime.strptime(iso_str, fmt).strftime("%B %d, %Y")
@@ -671,63 +702,66 @@ def _build_brief_context(client):
     selected_tasks = parse_json_field(client["tasks_selected"])
     plan_name, plan_price = _split_plan(client["plan"])
 
-    # Pain points: collect non-empty
     pains = [p for p in (client["pain_point_1"], client["pain_point_2"], client["pain_point_3"]) if p and p.strip()]
 
     return {
-        "client": client,
-        "today": date.today().strftime("%B %d, %Y"),
-        "discovery_date_fmt": _format_date(client["discovery_date"]),
-        "contract_start_fmt": _format_date(client["contract_start_date"]),
-        # Section A / details
-        "full_name":        _tbc(client["full_name"]),
-        "business_name":    _tbc(client["business_name"]),
-        # Section B
-        "business_types_str": _list_or_tbc(client["business_types"]),
-        "country":          _tbc(client["country"]),
-        "countries_sold":   _tbc(client["countries_sold"]),
-        "employee_count":   _tbc(client["employee_count"]),
-        "software_str":     _list_or_tbc(client["software_used"]),
-        # Section C
-        "pains":            pains,
-        "admin_hours":      _tbc(client["admin_hours"]),
-        "time_freed_use":   _tbc(client["time_freed_use"]),
-        # Section D
-        "grouped_tasks":    _group_selected_tasks(selected_tasks),
-        "has_tasks":        bool(selected_tasks),
-        "priority_task":    _tbc(client["priority_task"]),
-        "out_of_scope":     (client["out_of_scope"] or "").strip(),
-        # Section "plan"
-        "plan_name":        plan_name,
-        "plan_price":       plan_price,
-        "payment_status":   _tbc(client["payment_status"]),
-        # Section A — extended contact details
-        "email":            _tbc(client["email"]),
-        "whatsapp":         _tbc(client["whatsapp"]),
-        "timezone":         _tbc(client["timezone"]),
-        "referral_source":  _tbc(client["referral_source"]),
-        # Section E (communication) — full coverage
-        "comm_method":      _tbc(client["comm_method"]),
-        "task_delivery_method": _tbc(client["task_delivery_method"]),
-        "task_time":        _tbc(client["task_time"]),
-        "task_confirmation": _tbc(client["task_confirmation"]),
-        "work_delivery":    _tbc(client["work_delivery"]),
-        "daily_summary":    _tbc(client["daily_summary"]),
-        "daily_summary_format": _tbc(client["daily_summary_format"]),
-        "daily_summary_time": _tbc(client["daily_summary_time"]),
-        "wa_group_name":    _tbc(client["wa_group_name"]),
-        "wa_group_members": _tbc(client["wa_group_members"]),
-        "wa_supervisor_in_group": _tbc(client["wa_supervisor_in_group"]),
-        "wa_candidate_in_group":  _tbc(client["wa_candidate_in_group"]),
-        "update_frequency": _tbc(client["update_frequency"]),
-        "update_format":    _tbc(client["update_format"]),
-        "working_hours":    _tbc(client["working_hours"]),
-        "response_time":    _tbc(client["response_time"]),
-        "direct_call":      _tbc(client["direct_call"]),
-        "languages_str":    _list_or_tbc(client["languages"]),
-        # Section F
-        "success_3mo":      (client["success_3mo"] or "").strip() or TBC,
-        "renew_factor":     (client["renew_factor"] or "").strip() or TBC,
+        "client":               client,
+        "today":                date.today().strftime("%B %d, %Y"),
+        "discovery_date_fmt":   _format_date(client["discovery_date"]),
+        "contract_start_fmt":   _format_date(client["contract_start_date"]),
+        # Names / contact
+        "full_name":            _val(client["full_name"]),
+        "business_name":        _val(client["business_name"]),
+        "email":                _val(client["email"]),
+        "whatsapp":             _val(client["whatsapp"]),
+        "country":              _val(client["country"]),
+        "timezone":             _val(client["timezone"]),
+        "referral_source":      _val(client["referral_source"]),
+        # Section B — Business
+        "business_types_str":   _list_val(client["business_types"]),
+        "countries_sold":       _val(client["countries_sold"]),
+        "employee_count":       _val(client["employee_count"]),
+        "software_str":         _list_val(client["software_used"]),
+        "has_backoffice":       _val(client["has_backoffice"]),
+        "backoffice_details":   _val(client["backoffice_details"]),
+        # Section C — Pain points
+        "pains":                pains,
+        "admin_hours":          _val(client["admin_hours"]),
+        "time_freed_use":       _val(client["time_freed_use"]),
+        "outsourced_before":    _val(client["outsourced_before"]),
+        "outsource_history":    _val(client["outsource_history"]),
+        # Section D — Tasks
+        "grouped_tasks":        _group_selected_tasks(selected_tasks),
+        "has_tasks":            bool(selected_tasks),
+        "priority_task":        _val(client["priority_task"]),
+        "out_of_scope":         _val(client["out_of_scope"]),
+        # Plan
+        "plan_name":            plan_name,
+        "plan_price":           plan_price,
+        "payment_status":       _val(client["payment_status"]),
+        # Section E — Communication
+        "comm_method":          _val(client["comm_method"]),
+        "task_delivery_method": _val(client["task_delivery_method"]),
+        "task_time":            _val(client["task_time"]),
+        "task_confirmation":    _val(client["task_confirmation"]),
+        "work_delivery":        _val(client["work_delivery"]),
+        "update_frequency":     _val(client["update_frequency"]),
+        "update_format":        _val(client["update_format"]),
+        "working_hours":        _val(client["working_hours"]),
+        "response_time":        _val(client["response_time"]),
+        "languages_str":        _list_val(client["languages"]),
+        "daily_summary":        _val(client["daily_summary"]),
+        "daily_summary_format": _val(client["daily_summary_format"]),
+        "daily_summary_time":   _val(client["daily_summary_time"]),
+        "wa_group_name":        _val(client["wa_group_name"]),
+        "wa_group_members":     _val(client["wa_group_members"]),
+        "wa_supervisor_in_group": _val(client["wa_supervisor_in_group"]),
+        "wa_candidate_in_group":  _val(client["wa_candidate_in_group"]),
+        "direct_call":          _val(client["direct_call"]),
+        # Section F — Success
+        "success_3mo":          _val(client["success_3mo"]),
+        "renew_factor":         _val(client["renew_factor"]),
+        "concerns":             _val(client["concerns"]),
     }
 
 def generate_brief_pdf(client):
