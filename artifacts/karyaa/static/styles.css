@@ -336,6 +336,8 @@ table.data .actions { display: flex; gap: 6px; }
 .badge-gold   { background: var(--gold-soft); color: var(--gold); border-color: rgba(200, 150, 42, 0.45); }
 .badge-green  { background: rgba(47, 158, 106, 0.18); color: #5dd49c; border-color: rgba(47, 158, 106, 0.45); }
 .badge-grey   { background: rgba(176, 190, 197, 0.12); color: var(--grey); border-color: rgba(176, 190, 197, 0.3); }
+.badge-draft  { background: rgba(200, 150, 42, 0.12); color: var(--gold); border-color: rgba(200, 150, 42, 0.35); margin-left: 8px; font-size: 0.7rem; vertical-align: middle; }
+tr.row-draft td { opacity: 0.92; }
 
 /* ----------------------------------------------------- Forms */
 

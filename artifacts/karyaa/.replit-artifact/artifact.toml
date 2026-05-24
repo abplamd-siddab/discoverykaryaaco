@@ -10,9 +10,10 @@ paths = ["/"]
 
 [services.env]
 PORT = "8080"
+DATABASE_PATH = "/home/runner/karyaa-data/karyaa.db"
 
 [services.development]
 run = "python app.py"
 
 [services.production]
-run = "gunicorn --chdir artifacts/karyaa --bind 0.0.0.0:8080 --workers 2 --timeout 120 app:app"
+run = "gunicorn --chdir artifacts/karyaa --bind 0.0.0.0:8080 --workers 1 --timeout 120 app:app"

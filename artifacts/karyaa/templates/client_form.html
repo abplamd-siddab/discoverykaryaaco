@@ -34,7 +34,10 @@
     <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Back to Dashboard</a>
   </div>
 
-  <form method="post" id="clientForm" data-client-id="{{ client['id'] if is_row else 0 }}">
+  <form method="post" id="clientForm"
+        action="{% if mode == 'edit' %}{{ url_for('edit_client', client_id=client['id']) }}{% else %}{{ url_for('new_client') }}{% endif %}"
+        data-client-id="{{ client['id'] if is_row else 0 }}"
+        data-edit-url="{% if is_row %}{{ url_for('edit_client', client_id=client['id']) }}{% endif %}">
 
   <!-- SECTION A -->
   <div class="form-section">
@@ -471,19 +474,31 @@
         const fd = new FormData(form);
         const url = `/clients/${clientId}/autosave`;
         const res = await fetch(url, { method: 'POST', body: fd });
-        if (!res.ok) return;
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const msg = data.error || `Auto-save failed (${res.status})`;
+          showToast(msg);
+          return;
+        }
         if (data.client_id && clientId === 0) {
           clientId = data.client_id;
-          form.dataset.clientId = clientId;
-          // Update URL silently so further saves target the same draft
-          history.replaceState({}, '', `/clients/${clientId}/edit`);
+          form.dataset.clientId = String(clientId);
+          const editUrl = `/clients/${clientId}/edit`;
+          form.action = editUrl;
+          form.dataset.editUrl = editUrl;
+          history.replaceState({}, '', editUrl);
         }
         showToast('Auto-saved');
-      } catch (e) { /* offline ok */ }
+      } catch (e) {
+        showToast('Auto-save failed (offline)');
+      }
     }
 
     setInterval(autosave, 60000);
+    window.addEventListener('beforeunload', () => {
+      const fd = new FormData(form);
+      navigator.sendBeacon(`/clients/${clientId}/autosave`, fd);
+    });
   })();
 
   // Auto-fill WhatsApp group name from business name

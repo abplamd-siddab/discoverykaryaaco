@@ -6,7 +6,8 @@ Internal Flask web application used by the Karyaa team (a managed remote staffin
 
 - Workflow: `Start application` — runs `python artifacts/karyaa/app.py` on port `8080` (served at `/` via the shared proxy).
 - Login password: `karyaa2024`
-- Database: SQLite file at `artifacts/karyaa/karyaa.db` (auto-created and seeded with one sample client on first run).
+- Database: SQLite. Default path: `artifacts/karyaa/karyaa.db` (auto-created and seeded with one sample client on first run).
+- **Persistent storage on Replit:** set `DATABASE_PATH` (e.g. `/home/runner/karyaa-data/karyaa.db`) in Replit Secrets or `artifact.toml` `[services.env]`. The app creates the parent directory on boot and copies the bundled default DB once if the persistent file does not exist yet. Check server logs for `Using database: ...`.
 
 ## Stack
 
@@ -38,7 +39,8 @@ Internal Flask web application used by the Karyaa team (a managed remote staffin
 
 - Single-file Flask app for simplicity per the spec — all routes, DB init, and PDF generation in `app.py`.
 - Multi-select fields (business types, software, tasks, languages) are stored as JSON-encoded text in SQLite for portability.
-- Auto-save POSTs to `/clients/<id>/autosave` and silently upgrades the URL to a draft id when starting from a blank form.
+- Auto-save POSTs to `/clients/<id>/autosave` and silently upgrades the URL to a draft id when starting from a blank form. Autosave does **not** change `is_draft` on existing clients (only explicit Save / Save Draft does).
+- Dashboard lists all clients; drafts show a **Draft** badge. Stat cards count non-draft clients only.
 - Section G (Karyaa Internal) is visually de-emphasized in the form and omitted from the client-facing PDF.
 
 ## User preferences
@@ -49,7 +51,7 @@ Internal Flask web application used by the Karyaa team (a managed remote staffin
 ## Gotchas
 
 - Do not edit `artifacts/karyaa/.replit-artifact/artifact.toml` directly — write a sibling `artifact.edit.toml` and use `verifyAndReplaceArtifactToml`.
-- Schema changes: bump or drop `karyaa.db` so `init_db()` recreates it.
+- Schema changes: bump or drop the active DB file (`DATABASE_PATH` or `artifacts/karyaa/karyaa.db`) so `init_db()` migrates/creates tables. Do not commit `karyaa.db` to git (runtime data).
 
 ## Pointers
 

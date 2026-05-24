@@ -47,3 +47,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Runtime SQLite (use DATABASE_PATH on Replit for persistence)
+artifacts/karyaa/karyaa.db
+artifacts/karyaa/karyaa.db-wal
+artifacts/karyaa/karyaa.db-shm

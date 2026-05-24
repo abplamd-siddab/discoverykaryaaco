@@ -56,12 +56,21 @@
           'Active': 'green',
           'On Hold': 'grey'
         }.get(c['status'], 'grey') %}
-        <tr>
-          <td><strong>{{ c['full_name'] or '—' }}</strong></td>
+        <tr{% if c['is_draft'] %} class="row-draft"{% endif %}>
+          <td>
+            <strong>{{ c['full_name'] or '—' }}</strong>
+            {% if c['is_draft'] %}<span class="badge badge-draft">Draft</span>{% endif %}
+          </td>
           <td>{{ c['business_name'] or '—' }}</td>
           <td>{{ c['country'] or '—' }}</td>
           <td>{{ c['plan'] or '—' }}</td>
-          <td><span class="badge badge-{{ status_class }}">{{ c['status'] }}</span></td>
+          <td>
+            {% if c['is_draft'] %}
+              <span class="badge badge-grey">Draft</span>
+            {% else %}
+              <span class="badge badge-{{ status_class }}">{{ c['status'] }}</span>
+            {% endif %}
+          </td>
           <td>{{ c['discovery_date'] or '—' }}</td>
           <td>{{ c['assigned_staff'] or '—' }}</td>
           <td>

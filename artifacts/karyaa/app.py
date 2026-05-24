@@ -1,6 +1,8 @@
 import os
 import io
 import json
+import logging
+import shutil
 import sqlite3
 from datetime import datetime, date
 from functools import wraps
@@ -10,8 +12,12 @@ from flask import (
 )
 from weasyprint import HTML as WeasyprintHTML
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("karyaa")
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "karyaa.db")
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, "karyaa.db")
+DB_PATH = os.environ.get("DATABASE_PATH", DEFAULT_DB_PATH)
 PASSWORD = "karyaa2024"
 
 
@@ -24,11 +30,30 @@ app.secret_key = _secret
 
 # ---------------------------------------------------------------- DB
 
+def configure_sqlite(conn):
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 5000")
+
+
+def ensure_database_path():
+    db_dir = os.path.dirname(os.path.abspath(DB_PATH))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    if (
+        os.path.abspath(DB_PATH) != os.path.abspath(DEFAULT_DB_PATH)
+        and not os.path.exists(DB_PATH)
+        and os.path.exists(DEFAULT_DB_PATH)
+    ):
+        shutil.copy2(DEFAULT_DB_PATH, DB_PATH)
+        logger.info("Seeded database at %s from %s", DB_PATH, DEFAULT_DB_PATH)
+
+
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
+        configure_sqlite(g.db)
     return g.db
 
 @app.teardown_appcontext
@@ -38,8 +63,9 @@ def close_db(_):
         db.close()
 
 def init_db():
+    ensure_database_path()
     con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
+    configure_sqlite(con)
     cur = con.cursor()
     cur.executescript("""
     CREATE TABLE IF NOT EXISTS clients (
@@ -373,29 +399,58 @@ def parse_form_to_client(form):
         "discovery_date": form.get("discovery_date", "") or date.today().isoformat(),
     }
 
-def upsert_client(client_id, data, is_draft=False):
+def insert_client(data, is_draft=False):
     db = get_db()
     cols = list(data.keys())
-    if client_id:
-        sets = ", ".join(f"{c}=?" for c in cols)
+    placeholders = ", ".join("?" for _ in cols)
+    try:
+        cur = db.execute(
+            f"INSERT INTO clients ({', '.join(cols)}, is_draft) VALUES ({placeholders}, ?)",
+            list(data.values()) + [1 if is_draft else 0],
+        )
+        new_id = cur.lastrowid
         db.execute(
-            f"UPDATE clients SET {sets}, is_draft=?, updated_at=datetime('now') WHERE id=?",
-            list(data.values()) + [1 if is_draft else 0, client_id],
+            "INSERT INTO client_timeline (client_id, event) VALUES (?, ?)",
+            (new_id, "Discovery form created"),
         )
         db.commit()
+        logger.info("insert_client id=%s is_draft=%s", new_id, is_draft)
+        return new_id
+    except sqlite3.Error:
+        db.rollback()
+        logger.exception("insert_client failed")
+        raise
+
+
+def update_client(client_id, data, *, set_draft=None, timeline_event=None):
+    db = get_db()
+    cols = list(data.keys())
+    sets = ", ".join(f"{c}=?" for c in cols)
+    params = list(data.values())
+    if set_draft is not None:
+        sets += ", is_draft=?"
+        params.append(1 if set_draft else 0)
+    sets += ", updated_at=datetime('now')"
+    params.append(client_id)
+    try:
+        db.execute(f"UPDATE clients SET {sets} WHERE id=?", params)
+        if timeline_event:
+            db.execute(
+                "INSERT INTO client_timeline (client_id, event) VALUES (?, ?)",
+                (client_id, timeline_event),
+            )
+        db.commit()
+        logger.info(
+            "update_client id=%s set_draft=%s event=%s",
+            client_id,
+            set_draft,
+            timeline_event,
+        )
         return client_id
-    placeholders = ", ".join("?" for _ in cols)
-    cur = db.execute(
-        f"INSERT INTO clients ({', '.join(cols)}, is_draft) VALUES ({placeholders}, ?)",
-        list(data.values()) + [1 if is_draft else 0],
-    )
-    new_id = cur.lastrowid
-    db.execute(
-        "INSERT INTO client_timeline (client_id, event) VALUES (?, ?)",
-        (new_id, "Discovery form created"),
-    )
-    db.commit()
-    return new_id
+    except sqlite3.Error:
+        db.rollback()
+        logger.exception("update_client failed id=%s", client_id)
+        raise
 
 def parse_json_field(value):
     if not value:
@@ -445,13 +500,22 @@ def dashboard():
     if q:
         like = f"%{q}%"
         clients = db.execute(
-            "SELECT * FROM clients WHERE is_draft=0 AND (full_name LIKE ? OR business_name LIKE ?) ORDER BY created_at DESC",
+            "SELECT * FROM clients WHERE full_name LIKE ? OR business_name LIKE ? "
+            "ORDER BY is_draft DESC, created_at DESC",
             (like, like),
         ).fetchall()
     else:
         clients = db.execute(
-            "SELECT * FROM clients WHERE is_draft=0 ORDER BY created_at DESC"
+            "SELECT * FROM clients ORDER BY is_draft DESC, created_at DESC"
         ).fetchall()
+
+    logger.info(
+        "dashboard q=%r total=%s drafts=%s db=%s",
+        q or None,
+        len(clients),
+        sum(1 for c in clients if c["is_draft"]),
+        os.path.abspath(DB_PATH),
+    )
 
     total_active = db.execute(
         "SELECT COUNT(*) AS n FROM clients WHERE status='Active' AND is_draft=0"
@@ -485,7 +549,20 @@ def new_client():
         if not data["full_name"] or not data["business_name"] or not data["email"] or not data["country"] or not data["timezone"]:
             flash("Please fill in all required fields.", "error")
             return render_template("client_form.html", client=None, form=request.form, mode="new")
-        cid = upsert_client(None, data, is_draft=(action == "draft"))
+        try:
+            cid = insert_client(data, is_draft=(action == "draft"))
+            if action == "save":
+                db = get_db()
+                db.execute(
+                    "INSERT INTO client_timeline (client_id, event) VALUES (?, ?)",
+                    (cid, "Client finalized"),
+                )
+                db.commit()
+                logger.info("new_client finalized id=%s", cid)
+        except sqlite3.Error:
+            flash("Could not save client. Please try again.", "error")
+            logger.exception("new_client save failed")
+            return render_template("client_form.html", client=None, form=request.form, mode="new")
         if action == "draft":
             flash("Draft saved.", "success")
             return redirect(url_for("edit_client", client_id=cid))
@@ -503,7 +580,17 @@ def edit_client(client_id):
     if request.method == "POST":
         action = request.form.get("action", "save")
         data = parse_form_to_client(request.form)
-        upsert_client(client_id, data, is_draft=(action == "draft"))
+        try:
+            if action == "draft":
+                update_client(client_id, data, set_draft=True)
+            else:
+                event = "Client finalized" if client["is_draft"] else "Client updated"
+                update_client(client_id, data, set_draft=False, timeline_event=event)
+                logger.info("edit_client saved id=%s event=%s", client_id, event)
+        except sqlite3.Error:
+            flash("Could not save client. Please try again.", "error")
+            logger.exception("edit_client save failed id=%s", client_id)
+            return render_template("client_form.html", client=client, form=request.form, mode="edit")
         if action == "draft":
             flash("Draft saved.", "success")
             return redirect(url_for("edit_client", client_id=client_id))
@@ -514,16 +601,23 @@ def edit_client(client_id):
 @app.route("/clients/<int:client_id>/autosave", methods=["POST"])
 @login_required
 def autosave_client(client_id):
-    db = get_db()
     data = parse_form_to_client(request.form)
-    if client_id == 0:
-        cid = upsert_client(None, data, is_draft=True)
-        return jsonify({"ok": True, "client_id": cid, "saved_at": datetime.utcnow().isoformat()})
-    client = db.execute("SELECT id FROM clients WHERE id=?", (client_id,)).fetchone()
-    if not client:
-        return jsonify({"ok": False, "error": "not found"}), 404
-    upsert_client(client_id, data, is_draft=True)
-    return jsonify({"ok": True, "client_id": client_id, "saved_at": datetime.utcnow().isoformat()})
+    try:
+        if client_id == 0:
+            cid = insert_client(data, is_draft=True)
+            logger.info("autosave created draft id=%s", cid)
+            return jsonify({"ok": True, "client_id": cid, "saved_at": datetime.utcnow().isoformat()})
+        db = get_db()
+        row = db.execute("SELECT id FROM clients WHERE id=?", (client_id,)).fetchone()
+        if not row:
+            logger.warning("autosave client not found id=%s", client_id)
+            return jsonify({"ok": False, "error": "not found"}), 404
+        update_client(client_id, data)
+        logger.info("autosave updated id=%s (is_draft preserved)", client_id)
+        return jsonify({"ok": True, "client_id": client_id, "saved_at": datetime.utcnow().isoformat()})
+    except sqlite3.Error as exc:
+        logger.exception("autosave failed id=%s", client_id)
+        return jsonify({"ok": False, "error": str(exc)}), 500
 
 # ---------------------------------------------------------------- Client View
 
@@ -831,6 +925,9 @@ def healthz():
     return {"ok": True}
 
 # ---------------------------------------------------------------- Run
+
+ensure_database_path()
+logger.info("Using database: %s", os.path.abspath(DB_PATH))
 
 with app.app_context():
     init_db()
